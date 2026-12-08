@@ -10,6 +10,7 @@ import { withUndo, clearActionHistory } from "@/lib/action-history";
 import { receivableInstallmentDeletion } from "@/lib/receivable-installment-deletion";
 import { debtInstallmentDeletion } from "@/lib/debt-installment-deletion";
 import type { Snapshot } from "@/lib/action-history-core";
+import { receivableIncomeCategoryId } from "@/lib/receivable-income-category";
 
 export type TxType = "income" | "expense";
 export type Essential = "essential" | "non_essential";
@@ -1556,6 +1557,7 @@ export function useStore() {
       const inst = recv?.installments.find(i => i.id === instId);
       const uid = memory.currentUserId;
       if (!recv || !inst || !uid) return false;
+      const incomeCategoryId = received ? receivableIncomeCategoryId(memory.categories) : undefined;
       // Ao marcar como recebida, a data da parcela passa a ser o dia da marcação
       const today = new Date().toISOString().slice(0, 10);
       const newDue = received ? today : inst.dueDate;
@@ -1574,7 +1576,7 @@ export function useStore() {
         const { data: txRow, error } = await supabase.from("transactions").insert({
           user_id: uid, type: "income", amount: inst.amount,
           description: `${recv.name} (${inst.number}/${total})`,
-          date: today, category_id: recv.categoryId ?? null, bank_id: recv.bankId ?? null, card_id: null,
+          date: today, category_id: incomeCategoryId, bank_id: recv.bankId ?? null, card_id: null,
           essential: null, payment_method: recv.bankId ? null : "cash",
           installment_no: inst.number, installment_total: total, installment_group_id: null,
           tag: `${RECEIVABLE_TAG_PREFIX}${recvId}`, applied_to_balance: true,
@@ -1619,6 +1621,11 @@ export function useStore() {
         return true;
       }
       if (!existing) return true;
+      if (received && existing.categoryId !== incomeCategoryId) {
+        const { error } = await supabase.from("transactions").update({ category_id: incomeCategoryId }).eq("id", existing.id);
+        if (error) throw error;
+        set({ transactions: memory.transactions.map(t => t.id === existing.id ? { ...t, categoryId: incomeCategoryId } : t) });
+      }
       // Dados antigos com ganho pré-criado: antecipa o crédito quando marcado manualmente
       if (received && existing.date !== today) {
         await supabase.from("transactions").update({ date: today }).eq("id", existing.id);

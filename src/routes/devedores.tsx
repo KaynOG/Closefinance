@@ -26,6 +26,7 @@ import { RecordOrderControls, RecordMoveButtons, useRecordOrder } from "@/compon
 import { orderRecords, moveRecord } from "@/lib/record-order";
 import { playCashRegister } from "@/lib/sound";
 import { EXTRA_ICONS } from "@/lib/extra-icons";
+import { receivableIncomeCategoryId } from "@/lib/receivable-income-category";
 
 export const Route = createFileRoute("/devedores")({
   head: () => ({
@@ -318,13 +319,11 @@ function ReceivableForm({ banks, categories, onCreate, onCancel }: {
       color: form.color,
       totalAmount: installments.reduce((s, p) => s + p.amount, 0),
       bankId: form.bankId || undefined,
-      categoryId: form.categoryId || undefined,
+      categoryId: receivableIncomeCategoryId(categories),
       note: form.note.trim() || undefined,
       installments,
     });
   }
-
-  const incomeCats = categories.filter(c => c.kind !== "expense");
 
   return (
     <GlassCard className="mb-4">
@@ -376,10 +375,7 @@ function ReceivableForm({ banks, categories, onCreate, onCancel }: {
             </AppSelect>
           </Field>
           <Field label="Categoria do ganho">
-            <AppSelect aria-label="Categoria" value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value })} className={inputCls}>
-              <option value="">Sem categoria</option>
-              {incomeCats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </AppSelect>
+            <p className={`${inputCls} text-muted-foreground`}>Renda extra — aplicada a todos os recebimentos</p>
           </Field>
         </div>
 
@@ -454,7 +450,7 @@ function ReceivableForm({ banks, categories, onCreate, onCancel }: {
           </button>
         </div>
         <p className="text-[11px] font-mono text-muted-foreground">
-          Cada parcela vira um ganho na data escolhida. Com banco selecionado, o valor é creditado no saldo na data do recebimento.
+          Ao confirmar o recebimento integral ou parcial, a parcela gera um ganho em Renda extra. Com banco selecionado, o valor recebido é creditado no saldo.
         </p>
       </form>
     </GlassCard>
