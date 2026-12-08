@@ -28,6 +28,7 @@ export type Database = {
           redeemed_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -68,6 +69,7 @@ export type Database = {
           payment_method: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           category_id?: string | null
@@ -109,6 +111,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -139,6 +142,7 @@ export type Database = {
           saved_amount: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_balance?: number
           color?: string
@@ -175,6 +179,7 @@ export type Database = {
           used_manual: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           closing_day?: number
           color?: string
@@ -210,6 +215,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           budget_group?: string | null
           color?: string
@@ -245,6 +251,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -303,6 +310,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           bank_id?: string | null
@@ -359,6 +367,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           friend_id: string
@@ -382,6 +391,7 @@ export type Database = {
           points: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day?: string
           id?: string
@@ -405,7 +415,7 @@ export type Database = {
           avatar: string | null
           baby_mode: boolean
           birthdate: string | null
-          budget_plan: Json
+          budget_plan: NonNullable<Json>
           cash_amount: number
           created_at: string
           email: string | null
@@ -423,11 +433,12 @@ export type Database = {
           updated_at: string
           yearly_goal: number | null
         }
+        ComputedFields: never
         Insert: {
           avatar?: string | null
           baby_mode?: boolean
           birthdate?: string | null
-          budget_plan?: Json
+          budget_plan?: NonNullable<Json>
           cash_amount?: number
           created_at?: string
           email?: string | null
@@ -449,7 +460,7 @@ export type Database = {
           avatar?: string | null
           baby_mode?: boolean
           birthdate?: string | null
-          budget_plan?: Json
+          budget_plan?: NonNullable<Json>
           cash_amount?: number
           created_at?: string
           email?: string | null
@@ -480,6 +491,7 @@ export type Database = {
           project_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -523,6 +535,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string | null
@@ -568,6 +581,7 @@ export type Database = {
           target_date: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cover?: string | null
           created_at?: string
@@ -603,6 +617,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -661,6 +676,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           bank_id?: string | null
@@ -719,6 +735,7 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -762,6 +779,7 @@ export type Database = {
           usage_frequency: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           amount?: number
@@ -817,6 +835,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           applied_to_balance?: boolean
@@ -895,6 +914,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -925,7 +945,10 @@ export type Database = {
         }
         Returns: Json
       }
-      financial_recovery_snapshot: { Args: never; Returns: Json }
+      financial_recovery_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       find_profile_by_friend_code: {
         Args: { _code: string }
         Returns: {
@@ -936,10 +959,10 @@ export type Database = {
           total_points: number
         }[]
       }
-      gen_access_code: { Args: never; Returns: string }
-      gen_friend_code: { Args: never; Returns: string }
+      gen_access_code: { Args: Record<PropertyKey, never>; Returns: string }
+      gen_friend_code: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_friends_ranking: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar: string
           friend_code: string
