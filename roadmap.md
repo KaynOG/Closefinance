@@ -61,4 +61,4 @@
 - [x] Pedir nível de experiência no cadastro e filtrar as abas de Iniciante, Intermediário e Avançado.
 - [x] Permitir trocar o nível em Perfil & Ajustes e preservar a escolha no backup.
 - [x] Adicionar conclusão manual somente quando todas as parcelas estiverem marcadas em Dívidas e Devedores.
-- [ ] Testar as regras e verificar cadastro, navegação e quitação na interface.
+- [x] Testar as regras e verificar cadastro, navegação e quitação na interface.

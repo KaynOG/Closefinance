@@ -271,7 +271,7 @@ function AuthPage() {
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Qual é seu nível de experiência com organização financeira?</span>
                     <p className="mb-2 mt-1 text-[11px] font-mono leading-relaxed text-muted-foreground">Vamos mostrar apenas as ferramentas ideais para você. Você poderá mudar depois em Perfil & Ajustes.</p>
-                    <ExperienceLevelSelector value={form.experienceLevel} onChange={experienceLevel => setForm({ ...form, experienceLevel })} idPrefix="signup-experience" />
+                    <ExperienceLevelSelector value={form.experienceLevel} onChange={experienceLevel => { setForm({ ...form, experienceLevel }); setError(""); }} idPrefix="signup-experience" />
                   </div>
 
                   <label className="relative block">
