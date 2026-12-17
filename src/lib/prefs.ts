@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-export type HideableTab = "/educacao" | "/missoes" | "/projetos" | "/assinaturas" | "/devedores" | "/dividas" | "/transacoes";
+export type HideableTab = "/educacao" | "/missoes" | "/projetos" | "/assinaturas" | "/devedores" | "/dividas" | "/transacoes" | "/empreendedor";
 
 export const HIDEABLE_TABS: { to: HideableTab; label: string; note?: string }[] = [
   { to: "/educacao", label: "Educação" },
@@ -11,6 +11,7 @@ export const HIDEABLE_TABS: { to: HideableTab; label: string; note?: string }[] 
   { to: "/devedores", label: "Devedores" },
   { to: "/dividas", label: "Dívidas" },
   { to: "/transacoes", label: "Transações (BETA)" },
+  { to: "/empreendedor", label: "Empreendedor", note: "gestão separada das finanças pessoais" },
 ];
 
 type Prefs = { babyMode: boolean; hiddenTabs: string[] };

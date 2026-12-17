@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import {
+  addBusinessMonths,
+  buildBusinessInstallments,
+  buildOverdueClients,
+  businessSaleTotal,
+  EMPTY_BUSINESS_DATA,
+  isValidCpf,
+  summarizeBusinessMonth,
+} from "../src/lib/business";
+
+describe("gestão empresarial", () => {
+  it("divide parcelas em centavos sem alterar o total e ajusta fins de mês", () => {
+    const installments = buildBusinessInstallments(100, 3, "2027-01-31");
+    expect(installments.map(item => item.amount)).toEqual([33.34, 33.33, 33.33]);
+    expect(installments.map(item => item.dueDate)).toEqual(["2027-01-31", "2027-02-28", "2027-03-31"]);
+    expect(installments.reduce((sum, item) => sum + item.amount, 0)).toBeCloseTo(100);
+    expect(addBusinessMonths("2028-01-31", 1)).toBe("2028-02-29");
+  });
+
+  it("soma os preços manualmente ajustados dos itens da venda", () => {
+    expect(businessSaleTotal([
+      { productId: "a", quantity: 2, unitPrice: 19.9 },
+      { productId: "b", quantity: 1, unitPrice: 10.11 },
+    ])).toBe(49.91);
+  });
+
+  it("separa vendas, custos, mercadorias e investimentos do mês sem duplicar compras", () => {
+    const summary = summarizeBusinessMonth({
+      ...EMPTY_BUSINESS_DATA,
+      sales: [{ id: "s1", companyId: "c", clientId: "cl", saleDate: "2026-12-10", paymentMethod: "pix", totalAmount: 500, installmentsTotal: 1, notes: null, createdAt: "" }],
+      expenses: [
+        { id: "e1", companyId: "c", name: "Aluguel", amount: 100, expenseDate: "2026-12-01", kind: "cost", supplierId: null, notes: null },
+        { id: "e2", companyId: "c", name: "Computador", amount: 80, expenseDate: "2026-12-02", kind: "investment", supplierId: null, notes: null },
+      ],
+      purchases: [{ id: "p1", companyId: "c", supplierId: "f", totalAmount: 120, purchaseDate: "2026-12-03", installmentsTotal: 2, notes: null }],
+    }, "2026-12");
+    expect(summary).toMatchObject({ sales: 500, costs: 220, merchandise: 120, investments: 80, outputs: 300, balance: 200, saleCount: 1 });
+  });
+
+  it("agrupa somente parcelas vencidas e não recebidas por cliente", () => {
+    const overdue = buildOverdueClients({
+      ...EMPTY_BUSINESS_DATA,
+      clients: [
+        { id: "a", companyId: "c", name: "Ana", cpf: null, contact: null },
+        { id: "b", companyId: "c", name: "Bruno", cpf: null, contact: null },
+      ],
+      sales: [
+        { id: "sa", companyId: "c", clientId: "a", saleDate: "2026-11-01", paymentMethod: "boleto", totalAmount: 100, installmentsTotal: 2, notes: null, createdAt: "" },
+        { id: "sb", companyId: "c", clientId: "b", saleDate: "2026-12-01", paymentMethod: "pix", totalAmount: 50, installmentsTotal: 1, notes: null, createdAt: "" },
+      ],
+      saleInstallments: [
+        { id: "1", companyId: "c", saleId: "sa", number: 1, amount: 50, dueDate: "2026-12-01", received: false, receivedDate: null },
+        { id: "2", companyId: "c", saleId: "sa", number: 2, amount: 50, dueDate: "2026-12-15", received: false, receivedDate: null },
+        { id: "3", companyId: "c", saleId: "sb", number: 1, amount: 50, dueDate: "2026-12-02", received: true, receivedDate: "2026-12-02" },
+      ],
+    }, "2026-12-17");
+    expect(overdue).toHaveLength(1);
+    expect(overdue[0]).toMatchObject({ clientName: "Ana", amount: 100, installments: 2, oldestDueDate: "2026-12-01" });
+  });
+
+  it("valida CPF e recusa sequências repetidas", () => {
+    expect(isValidCpf("529.982.247-25")).toBe(true);
+    expect(isValidCpf("111.111.111-11")).toBe(false);
+    expect(isValidCpf("123")).toBe(false);
+  });
+});

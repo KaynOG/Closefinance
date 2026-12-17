@@ -52,6 +52,7 @@ export function isExperienceLevel(value: unknown): value is ExperienceLevel {
 }
 
 export function isRouteAllowedForExperience(level: ExperienceLevel | undefined, route: string): boolean {
+  if (route === "/empreendedor") return true;
   const normalized = level && isExperienceLevel(level) ? level : "advanced";
   return normalized === "advanced" || EXPERIENCE_ROUTES[normalized].includes(route);
 }

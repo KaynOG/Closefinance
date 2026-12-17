@@ -167,6 +167,517 @@ export type Database = {
         }
         Relationships: []
       }
+      business_access_keys: {
+        Row: {
+          active: boolean
+          code: string
+          company_id: string | null
+          company_name: string
+          created_at: string
+          created_by: string
+          id: string
+          redeemed_at: string | null
+          redeemed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          company_id?: string | null
+          company_name: string
+          created_at?: string
+          created_by: string
+          id?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          company_id?: string | null
+          company_name?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_access_keys_company_fk"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_clients: {
+        Row: {
+          company_id: string
+          contact: string | null
+          cpf: string | null
+          created_at: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          contact?: string | null
+          cpf?: string | null
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          company_id?: string
+          contact?: string | null
+          cpf?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_clients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_companies: {
+        Row: {
+          access_key_id: string | null
+          created_at: string
+          id: string
+          logo_path: string | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_key_id?: string | null
+          created_at?: string
+          id?: string
+          logo_path?: string | null
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_key_id?: string | null
+          created_at?: string
+          id?: string
+          logo_path?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_companies_access_key_id_fkey"
+            columns: ["access_key_id"]
+            isOneToOne: true
+            referencedRelation: "business_access_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_expenses: {
+        Row: {
+          amount: number
+          company_id: string
+          created_at: string
+          expense_date: string
+          id: string
+          kind: string
+          name: string
+          notes: string | null
+          supplier_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          company_id: string
+          created_at?: string
+          expense_date: string
+          id?: string
+          kind: string
+          name: string
+          notes?: string | null
+          supplier_id?: string | null
+        }
+        Update: {
+          amount?: number
+          company_id?: string
+          created_at?: string
+          expense_date?: string
+          id?: string
+          kind?: string
+          name?: string
+          notes?: string | null
+          supplier_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_expenses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_expenses_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "business_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_products: {
+        Row: {
+          active: boolean
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          price: number
+          unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          price: number
+          unit?: string
+        }
+        Update: {
+          active?: boolean
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_products_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_purchase_installments: {
+        Row: {
+          amount: number
+          company_id: string
+          created_at: string
+          due_date: string
+          id: string
+          number: number
+          paid: boolean
+          paid_date: string | null
+          purchase_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          company_id: string
+          created_at?: string
+          due_date: string
+          id?: string
+          number: number
+          paid?: boolean
+          paid_date?: string | null
+          purchase_id: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string
+          created_at?: string
+          due_date?: string
+          id?: string
+          number?: number
+          paid?: boolean
+          paid_date?: string | null
+          purchase_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_purchase_installments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_purchase_installments_company_id_purchase_id_fkey"
+            columns: ["company_id", "purchase_id"]
+            isOneToOne: false
+            referencedRelation: "business_purchases"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      business_purchases: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          installments_total: number
+          notes: string | null
+          purchase_date: string
+          supplier_id: string
+          total_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          installments_total?: number
+          notes?: string | null
+          purchase_date: string
+          supplier_id: string
+          total_amount: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          installments_total?: number
+          notes?: string | null
+          purchase_date?: string
+          supplier_id?: string
+          total_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_purchases_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_purchases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "business_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_sale_installments: {
+        Row: {
+          amount: number
+          company_id: string
+          created_at: string
+          due_date: string
+          id: string
+          number: number
+          received: boolean
+          received_date: string | null
+          sale_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          company_id: string
+          created_at?: string
+          due_date: string
+          id?: string
+          number: number
+          received?: boolean
+          received_date?: string | null
+          sale_id: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string
+          created_at?: string
+          due_date?: string
+          id?: string
+          number?: number
+          received?: boolean
+          received_date?: string | null
+          sale_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_sale_installments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_sale_installments_company_id_sale_id_fkey"
+            columns: ["company_id", "sale_id"]
+            isOneToOne: false
+            referencedRelation: "business_sales"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      business_sale_items: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          product_id: string
+          product_name: string
+          quantity: number
+          sale_id: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          product_id: string
+          product_name: string
+          quantity: number
+          sale_id: string
+          unit_price: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          product_name?: string
+          quantity?: number
+          sale_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_sale_items_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_sale_items_company_id_sale_id_fkey"
+            columns: ["company_id", "sale_id"]
+            isOneToOne: false
+            referencedRelation: "business_sales"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "business_sale_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "business_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_sales: {
+        Row: {
+          client_id: string
+          company_id: string
+          created_at: string
+          id: string
+          installments_total: number
+          notes: string | null
+          payment_method: string
+          sale_date: string
+          total_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          company_id: string
+          created_at?: string
+          id?: string
+          installments_total?: number
+          notes?: string | null
+          payment_method: string
+          sale_date: string
+          total_amount: number
+        }
+        Update: {
+          client_id?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          installments_total?: number
+          notes?: string | null
+          payment_method?: string
+          sale_date?: string
+          total_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_sales_company_id_client_id_fkey"
+            columns: ["company_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "business_clients"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "business_sales_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_suppliers: {
+        Row: {
+          company_id: string
+          contact: string
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          product_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          contact: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          product_name: string
+        }
+        Update: {
+          company_id?: string
+          contact?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          product_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_suppliers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "business_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           closing_day: number
@@ -937,6 +1448,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      business_dashboard: {
+        Args: { p_company_id: string; p_month: string; p_today?: string }
+        Returns: Json
+      }
       confirm_partial_installment: {
         Args: {
           p_amount: number
@@ -947,6 +1462,45 @@ export type Database = {
           p_record: string
         }
         Returns: Json
+      }
+      create_business_purchase: {
+        Args: { p_payload: Json }
+        Returns: {
+          company_id: string
+          created_at: string
+          id: string
+          installments_total: number
+          notes: string | null
+          purchase_date: string
+          supplier_id: string
+          total_amount: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "business_purchases"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_business_sale: {
+        Args: { p_payload: Json }
+        Returns: {
+          client_id: string
+          company_id: string
+          created_at: string
+          id: string
+          installments_total: number
+          notes: string | null
+          payment_method: string
+          sale_date: string
+          total_amount: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "business_sales"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       financial_recovery_snapshot: {
         Args: Record<PropertyKey, never>
@@ -988,9 +1542,54 @@ export type Database = {
           license_kind: string
         }[]
       }
+      redeem_business_access_key: {
+        Args: { _code: string }
+        Returns: {
+          access_key_id: string | null
+          created_at: string
+          id: string
+          logo_path: string | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "business_companies"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      restore_business_backup: {
+        Args: { p_payload: Json; p_replace?: boolean }
+        Returns: Json
+      }
       restore_financial_action: {
         Args: { p_changes: Json }
         Returns: undefined
+      }
+      update_business_purchase_installment: {
+        Args: { p_amount: number; p_due_date: string; p_installment_id: string }
+        Returns: {
+          company_id: string
+          created_at: string
+          id: string
+          installments_total: number
+          notes: string | null
+          purchase_date: string
+          supplier_id: string
+          total_amount: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "business_purchases"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      user_business_company_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
     }
     Enums: {

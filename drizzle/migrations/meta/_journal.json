@@ -120,6 +120,48 @@
       "when": 1797506209551,
       "tag": "0016_add_profile_experience_level",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797507885521,
+      "tag": "0017_create_entrepreneur_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797507937073,
+      "tag": "0018_complete_entrepreneur_storage_and_atomic_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797507961288,
+      "tag": "0019_fix_business_sale_item_product_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797508001868,
+      "tag": "0020_add_business_dashboard_aggregates",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797508112040,
+      "tag": "0021_edit_business_purchase_installments",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797508256651,
+      "tag": "0022_restore_business_backup",
+      "breakpoints": true
     }
   ]
 }

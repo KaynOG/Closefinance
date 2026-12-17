@@ -12,6 +12,7 @@ import { debtInstallmentDeletion } from "@/lib/debt-installment-deletion";
 import type { Snapshot } from "@/lib/action-history-core";
 import { receivableIncomeCategoryId } from "@/lib/receivable-income-category";
 import { isExperienceLevel, isRouteAllowedForExperience, type ExperienceLevel } from "@/lib/experience-levels";
+import { exportBusinessBackup } from "@/lib/business-data";
 
 export type TxType = "income" | "expense";
 export type Essential = "essential" | "non_essential";
@@ -1844,8 +1845,9 @@ export function useStore() {
       const user = memory.users.find(u => u.id === memory.currentUserId) ?? null;
       const uid = memory.currentUserId;
       const q = async (t: string) => uid ? ((await supabase.from(t as never).select("*").eq("user_id", uid)).data ?? []) : [];
-      const [babyExpenses, babySavings, projects, projectExpenses, projectGoals, subscriptionUsage] = await Promise.all([
+      const [babyExpenses, babySavings, projects, projectExpenses, projectGoals, subscriptionUsage, business] = await Promise.all([
         q("baby_expenses"), q("baby_savings"), q("projects"), q("project_expenses"), q("project_goals"), q("subscription_usage_logs"),
+        uid ? exportBusinessBackup(uid) : Promise.resolve({ companies: [] }),
       ]);
       const prof = uid ? (await supabase.from("profiles").select("baby_mode,hidden_tabs,yearly_goal,budget_plan,experience_level").eq("id", uid).maybeSingle()).data : null;
       const local: Record<string, string> = {};
@@ -1858,7 +1860,7 @@ export function useStore() {
       }
       const cards = memory.cards.map(c => ({ ...c, usedManual: c.usedManual ?? 0 }));
       return JSON.stringify({
-        app: "CloseFinance", version: 4, exportedAt: new Date().toISOString(),
+        app: "CloseFinance", version: 5, exportedAt: new Date().toISOString(),
         data: {
           transactions: memory.transactions,
           categories: memory.categories,
@@ -1871,6 +1873,7 @@ export function useStore() {
           user,
           missions: memory.missions,
           babyExpenses, babySavings, projects, projectExpenses, projectGoals, subscriptionUsage,
+          business,
           profilePrefs: prof, local,
         },
       }, null, 2);
@@ -1903,6 +1906,10 @@ export function useStore() {
         if (!parsed || parsed.app !== "CloseFinance" || !parsed.data) return { ok: false as const, error: "Arquivo inválido — não é um backup CloseFinance." };
         const uid = memory.currentUserId; if (!uid) return { ok: false as const, error: "Você precisa estar logado." };
         const d = parsed.data;
+        if (d.business && typeof d.business === "object") {
+          const { error: businessError } = await supabase.rpc("restore_business_backup", { p_payload: d.business, p_replace: mode === "replace" });
+          if (businessError) return { ok: false as const, error: `Não foi possível restaurar os dados empresariais: ${businessError.message}` };
+        }
         const incomingTx: Transaction[] = Array.isArray(d.transactions) ? d.transactions : [];
         const incomingCats: Category[] = Array.isArray(d.categories) ? d.categories : [];
         const incomingCards: Card[] = Array.isArray(d.cards) ? d.cards : [];

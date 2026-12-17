@@ -19,6 +19,7 @@ import {
   HandCoins,
   Repeat2,
   FolderKanban,
+  Building2,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { usePrefs } from "@/lib/prefs";
@@ -55,6 +56,7 @@ const NAV_ALL = [
   { to: "/missoes", label: "Missões", icon: Trophy },
   { to: "/educacao", label: "Educação", icon: BookOpen },
   { to: "/bebe", label: "Bebê a caminho", icon: Baby },
+  { to: "/empreendedor", label: "Empreendedor", icon: Building2 },
   { to: "/perfil", label: "Perfil & Ajustes", icon: UserIcon },
 ] as const;
 
@@ -127,10 +129,12 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                 className={`nav-depth group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
                   active
                     ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow-violet)]"
-                    : "hover:bg-white/5 text-foreground/80 hover:text-foreground"
+                    : n.to === "/empreendedor"
+                      ? "border border-primary/30 bg-primary/10 text-primary shadow-[var(--shadow-glow-violet)] hover:bg-primary/15"
+                      : "hover:bg-white/5 text-foreground/80 hover:text-foreground"
                 }`}
               >
-                <n.icon className="size-4 shrink-0" />
+                <n.icon className={`shrink-0 ${n.to === "/empreendedor" ? "size-5" : "size-4"}`} />
                 <span
                   className={`truncate transition-all duration-300 ${
                     expanded ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2 w-0"
@@ -204,7 +208,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                 <X className="size-5" />
               </button>
             </div>
-            <nav className="mt-6 flex flex-col gap-1">
+            <nav className="mt-6 flex max-h-[calc(100dvh-150px)] flex-col gap-1 overflow-y-auto">
               {nav.map((n) => {
                 const active = n.to === "/" ? pathname === "/" : pathname.startsWith(n.to);
                 return (
@@ -214,10 +218,10 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
                     data-sound="nav"
                     onClick={() => setOpen(false)}
                     className={`nav-depth flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition active:scale-95 ${
-                      active ? "bg-primary text-primary-foreground" : "hover:bg-white/5 text-foreground/80"
+                      active ? "bg-primary text-primary-foreground" : n.to === "/empreendedor" ? "border border-primary/30 bg-primary/10 text-primary" : "hover:bg-white/5 text-foreground/80"
                     }`}
                   >
-                    <n.icon className="size-4" /> {n.label}
+                    <n.icon className={n.to === "/empreendedor" ? "size-5" : "size-4"} /> {n.label}
                   </Link>
                 );
               })}

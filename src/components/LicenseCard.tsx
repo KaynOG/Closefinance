@@ -8,6 +8,7 @@ import {
 } from "@/lib/license";
 import { AdminKeysCard } from "./AdminKeysCard";
 import { AdminUsersCard } from "./AdminUsersCard";
+import { AdminBusinessKeysCard } from "./AdminBusinessKeysCard";
 
 export function LicenseCard() {
   const [, , user] = useStore();
@@ -106,6 +107,7 @@ export function LicenseCard() {
       </GlassCard>
 
       {admin && <AdminKeysCard />}
+      {admin && <AdminBusinessKeysCard />}
       {admin && <AdminUsersCard />}
     </div>
   );
