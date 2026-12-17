@@ -117,7 +117,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
         }`}
       >
         <Brand compact hideText={!expanded} />
-        <nav className="mt-6 flex flex-col gap-1">
+        <nav className="mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
           {nav.map((n) => {
             const active = n.to === "/" ? pathname === "/" : pathname.startsWith(n.to);
             return (

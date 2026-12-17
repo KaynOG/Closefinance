@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, ArrowDownUp, Building2, ChevronRight, Contact, LayoutDashboard, PackageOpen, Pencil, Plus, ShoppingCart, UsersRound } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -70,6 +70,10 @@ function EntrepreneurPage() {
   const [logo, setLogo] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const refreshGeneration = useRef(0);
+  const identity = `${companyId}|${month}`;
+  const activeIdentity = useRef(identity);
+  activeIdentity.current = identity;
   const company = companies.find(item => item.id === companyId) ?? null;
 
   const reloadCompanies = useCallback(async (preferredId?: string) => {
@@ -103,13 +107,20 @@ function EntrepreneurPage() {
   }, [company?.logoPath]);
 
   const refresh = useCallback(async () => {
+    const requestedIdentity = `${companyId}|${month}`;
+    if (activeIdentity.current !== requestedIdentity) return;
+    const generation = ++refreshGeneration.current;
     if (!companyId) { setData(emptyBusinessData()); setDashboard(null); return; }
     setDataLoading(true);
     try {
       const [nextData, nextDashboard] = await Promise.all([loadBusinessData(companyId), loadBusinessDashboard(companyId, month)]);
+      if (generation !== refreshGeneration.current || activeIdentity.current !== requestedIdentity) return;
       setData(nextData); setDashboard(nextDashboard);
-    } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível atualizar os dados da empresa."); }
-    finally { setDataLoading(false); }
+    } catch (error) {
+      if (generation === refreshGeneration.current && activeIdentity.current === requestedIdentity) notify(error instanceof Error ? error.message : "Não foi possível atualizar os dados da empresa.");
+    } finally {
+      if (generation === refreshGeneration.current && activeIdentity.current === requestedIdentity) setDataLoading(false);
+    }
   }, [companyId, month]);
 
   useEffect(() => {

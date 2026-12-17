@@ -12,7 +12,7 @@ import { debtInstallmentDeletion } from "@/lib/debt-installment-deletion";
 import type { Snapshot } from "@/lib/action-history-core";
 import { receivableIncomeCategoryId } from "@/lib/receivable-income-category";
 import { isExperienceLevel, isRouteAllowedForExperience, type ExperienceLevel } from "@/lib/experience-levels";
-import { exportBusinessBackup } from "@/lib/business-data";
+import { exportBusinessBackup, restoreBusinessLogos } from "@/lib/business-data";
 
 export type TxType = "income" | "expense";
 export type Essential = "essential" | "non_essential";
@@ -1909,6 +1909,8 @@ export function useStore() {
         if (d.business && typeof d.business === "object") {
           const { error: businessError } = await supabase.rpc("restore_business_backup", { p_payload: d.business, p_replace: mode === "replace" });
           if (businessError) return { ok: false as const, error: `Não foi possível restaurar os dados empresariais: ${businessError.message}` };
+          try { await restoreBusinessLogos(d.business, uid); }
+          catch { return { ok: false as const, error: "Os dados foram restaurados, mas não foi possível recuperar uma logo. Tente importar novamente." }; }
         }
         const incomingTx: Transaction[] = Array.isArray(d.transactions) ? d.transactions : [];
         const incomingCats: Category[] = Array.isArray(d.categories) ? d.categories : [];

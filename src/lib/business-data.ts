@@ -162,6 +162,7 @@ export async function exportBusinessBackup(userId: string): Promise<Record<strin
   const companies = (companyRows ?? []) as unknown as Row[];
   const payload: Record<string, unknown> = { companies };
   for (const table of BUSINESS_TABLES) payload[BACKUP_KEYS[table]] = [];
+  const logos: Array<{ path: string; contentType: string; dataBase64: string }> = [];
   for (const company of companies) {
     const rows = await Promise.all(BUSINESS_TABLES.map(table => fetchBusinessRows(table, String(company.id))));
     rows.forEach((tableRows, index) => {
@@ -170,6 +171,33 @@ export async function exportBusinessBackup(userId: string): Promise<Record<strin
       const key = BACKUP_KEYS[table];
       payload[key] = [...(payload[key] as Row[]), ...tableRows];
     });
+    const logoPath = typeof company.logo_path === "string" ? company.logo_path : "";
+    if (logoPath) {
+      const { data: blob, error: logoError } = await supabase.storage.from("business-logos").download(logoPath);
+      if (logoError) throw logoError;
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+      logos.push({ path: logoPath, contentType: blob.type || "image/png", dataBase64: btoa(binary) });
+    }
   }
+  payload.logos = logos;
   return payload;
+}
+
+/** Recreate private logo objects after the server has authorized the company rows. */
+export async function restoreBusinessLogos(payload: unknown, userId: string): Promise<void> {
+  if (!payload || typeof payload !== "object") return;
+  const logos = (payload as { logos?: unknown }).logos;
+  if (!Array.isArray(logos)) return;
+  for (const item of logos) {
+    if (!item || typeof item !== "object") continue;
+    const logo = item as { path?: unknown; contentType?: unknown; dataBase64?: unknown };
+    if (typeof logo.path !== "string" || typeof logo.dataBase64 !== "string" || !logo.path.startsWith(`${userId}/`)) continue;
+    const contentType = typeof logo.contentType === "string" && ["image/png", "image/jpeg", "image/webp"].includes(logo.contentType) ? logo.contentType : "image/png";
+    const binary = atob(logo.dataBase64);
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    const { error } = await supabase.storage.from("business-logos").upload(logo.path, new Blob([bytes], { type: contentType }), { contentType, upsert: true });
+    if (error) throw error;
+  }
 }
