@@ -9,6 +9,8 @@ import shotCalendar from "@/assets/shot-calendar.jpg.asset.json";
 import shotIncome from "@/assets/shot-income.jpg.asset.json";
 import { ArrowRight, Mail, Lock, User as UserIcon, Calendar as CalIcon, Target, Check, X, Eye, EyeOff, KeyRound, ArrowLeft, Venus, Mars, CircleDot } from "lucide-react";
 import type { Gender } from "@/lib/store";
+import { ExperienceLevelSelector } from "@/components/ExperienceLevelSelector";
+import type { ExperienceLevel } from "@/lib/experience-levels";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [
@@ -92,6 +94,7 @@ function AuthPage() {
   const [form, setForm] = useState({
     name: "", email: "", password: "", birthdate: "", yearlyGoal: "",
     gender: "other" as Gender,
+    experienceLevel: undefined as ExperienceLevel | undefined,
   });
 
   useEffect(() => { if (user) navigate({ to: "/" }); }, [user, navigate]);
@@ -110,10 +113,12 @@ function AuthPage() {
         setError("Preencha nome e e-mail."); return;
       }
       if (pw.score < 2) { setError("Sua senha está fraca. Atinja pelo menos o nível Média."); return; }
+      if (!form.experienceLevel) { setError("Escolha seu nível de experiência com organização financeira."); return; }
       const r = await api.signup({
         name: form.name, email: form.email, password: form.password,
         birthdate: form.birthdate || undefined,
         gender: form.gender,
+        experienceLevel: form.experienceLevel,
         yearlyGoal: form.yearlyGoal ? parseBRL(form.yearlyGoal) : undefined,
       });
       if (!r.ok) setError(r.error);
@@ -261,6 +266,12 @@ function AuthPage() {
                       <GBtn current={form.gender} value="female" label="Mulher" icon={<Venus className="size-3.5" />} onClick={(v) => setForm({ ...form, gender: v })} />
                       <GBtn current={form.gender} value="other" label="Outro" icon={<CircleDot className="size-3.5" />} onClick={(v) => setForm({ ...form, gender: v })} />
                     </div>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Qual é seu nível de experiência com organização financeira?</span>
+                    <p className="mb-2 mt-1 text-[11px] font-mono leading-relaxed text-muted-foreground">Vamos mostrar apenas as ferramentas ideais para você. Você poderá mudar depois em Perfil & Ajustes.</p>
+                    <ExperienceLevelSelector value={form.experienceLevel} onChange={experienceLevel => setForm({ ...form, experienceLevel })} idPrefix="signup-experience" />
                   </div>
 
                   <label className="relative block">

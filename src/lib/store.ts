@@ -11,6 +11,7 @@ import { receivableInstallmentDeletion } from "@/lib/receivable-installment-dele
 import { debtInstallmentDeletion } from "@/lib/debt-installment-deletion";
 import type { Snapshot } from "@/lib/action-history-core";
 import { receivableIncomeCategoryId } from "@/lib/receivable-income-category";
+import { isExperienceLevel, isRouteAllowedForExperience, type ExperienceLevel } from "@/lib/experience-levels";
 
 export type TxType = "income" | "expense";
 export type Essential = "essential" | "non_essential";
@@ -143,6 +144,7 @@ export interface User {
   budgetPlan?: BudgetPlan;
   avatar?: string;
   gender?: Gender;
+  experienceLevel?: ExperienceLevel;
   cashAmount?: number;
   friendCode?: string;
   createdAt: string;
@@ -364,6 +366,7 @@ function mapProfile(p: Record<string, unknown>, supa: SupaUser): User {
     budgetPlan: readBudgetPlan(p.budget_plan),
     avatar: (p.avatar as string) ?? undefined,
     gender: ((p.gender as Gender) ?? "other"),
+    experienceLevel: isExperienceLevel(p.experience_level) ? p.experience_level : "advanced",
     cashAmount: p.cash_amount != null ? Number(p.cash_amount) : 0,
     friendCode: (p.friend_code as string) ?? undefined,
     createdAt: (p.created_at as string) ?? supa.created_at,
@@ -1719,7 +1722,7 @@ export function useStore() {
 
 
     // ---------- AUTH ----------
-    signup: async (data: { name: string; email: string; password: string; birthdate?: string; job?: string; yearlyGoal?: number; gender?: Gender }) => {
+    signup: async (data: { name: string; email: string; password: string; birthdate?: string; job?: string; yearlyGoal?: number; gender?: Gender; experienceLevel: ExperienceLevel }) => {
       const { error } = await supabase.auth.signUp({
         email: data.email.trim().toLowerCase(),
         password: data.password,
@@ -1731,6 +1734,7 @@ export function useStore() {
             job: data.job ?? "",
             yearly_goal: data.yearlyGoal != null ? String(data.yearlyGoal) : "",
             gender: data.gender ?? "other",
+            experience_level: data.experienceLevel,
           },
         },
       });
@@ -1756,6 +1760,7 @@ export function useStore() {
       if (patch.budgetPlan !== undefined) p.budget_plan = patch.budgetPlan;
       if (patch.avatar !== undefined) p.avatar = patch.avatar || null;
       if (patch.gender !== undefined) p.gender = patch.gender;
+      if (patch.experienceLevel !== undefined) p.experience_level = patch.experienceLevel;
       if (patch.cashAmount !== undefined) p.cash_amount = patch.cashAmount;
       const { error } = await supabase.from("profiles").update(p as never).eq("id", uid);
       if (error) { notifyToast("Não foi possível salvar suas alterações."); return { ok: false as const }; }
@@ -1812,7 +1817,8 @@ export function useStore() {
       const completed = memory.missions.completed.includes(missionId) ? memory.missions.completed : [...memory.missions.completed, missionId];
       await supabase.from("profiles").update({ total_points: totalPoints }).eq("id", uid);
       set({ missions: { date: today, completed, totalPoints, history } });
-      if (!isTabHidden("/missoes")) try {
+      const currentUser = memory.users.find(u => u.id === uid);
+      if (!isTabHidden("/missoes") && isRouteAllowedForExperience(currentUser?.experienceLevel, "/missoes")) try {
         playCheck();
         playMissionComplete();
         notifyToast(`🏆 Missão concluída: ${def?.title ?? missionId} · +${points} pts`);
@@ -1841,7 +1847,7 @@ export function useStore() {
       const [babyExpenses, babySavings, projects, projectExpenses, projectGoals, subscriptionUsage] = await Promise.all([
         q("baby_expenses"), q("baby_savings"), q("projects"), q("project_expenses"), q("project_goals"), q("subscription_usage_logs"),
       ]);
-      const prof = uid ? (await supabase.from("profiles").select("baby_mode,hidden_tabs,yearly_goal,budget_plan").eq("id", uid).maybeSingle()).data : null;
+      const prof = uid ? (await supabase.from("profiles").select("baby_mode,hidden_tabs,yearly_goal,budget_plan,experience_level").eq("id", uid).maybeSingle()).data : null;
       const local: Record<string, string> = {};
       if (typeof window !== "undefined") {
         for (let i = 0; i < localStorage.length; i++) {
@@ -2035,7 +2041,10 @@ export function useStore() {
         if (usageRows.length) await supabase.from("subscription_usage_logs").upsert(usageRows, { onConflict: "subscription_id,week_start" });
         if (d.profilePrefs && typeof d.profilePrefs === "object") {
           const pp = d.profilePrefs as Row;
-          await supabase.from("profiles").update({ baby_mode: Boolean(pp.baby_mode), hidden_tabs: Array.isArray(pp.hidden_tabs) ? pp.hidden_tabs as string[] : [], yearly_goal: pp.yearly_goal != null ? Number(pp.yearly_goal) : null } as never).eq("id", uid);
+          const profilePatch: Record<string, unknown> = { baby_mode: Boolean(pp.baby_mode), hidden_tabs: Array.isArray(pp.hidden_tabs) ? pp.hidden_tabs as string[] : [], yearly_goal: pp.yearly_goal != null ? Number(pp.yearly_goal) : null };
+          const importedExperience = pp.experience_level ?? d.user?.experienceLevel;
+          if (isExperienceLevel(importedExperience)) profilePatch.experience_level = importedExperience;
+          await supabase.from("profiles").update(profilePatch as never).eq("id", uid);
         }
         const importedPlan = d.profilePrefs?.budget_plan ?? d.user?.budgetPlan;
         if (importedPlan) {

@@ -16,7 +16,7 @@ import {
   Building2, Landmark, PiggyBank, Gift, Laptop, Receipt, ChevronDown, ChevronUp,
   CreditCard, Banknote, Coins, Home, Car, GraduationCap, HeartPulse, Smartphone,
   Plane, ShoppingCart, Dog, Zap, Store, Scale, Trees, Camera, Music, Gamepad2,
-  Tv, Wifi, Dumbbell, Utensils, Shirt, Book, Baby, Bike, Bus, Ship, Wrench,
+  Tv, Wifi, Dumbbell, Utensils, Shirt, Book, Baby, Bike, Bus, Ship, Wrench, CheckCircle2,
   Sofa, Stethoscope, Sparkles, Coffee, Wine, Umbrella, TrendingUp, Trophy, Key,
 } from "lucide-react";
 import { notify } from "@/lib/notify";
@@ -27,6 +27,7 @@ import { orderRecords, moveRecord } from "@/lib/record-order";
 import { playCashRegister } from "@/lib/sound";
 import { EXTRA_ICONS } from "@/lib/extra-icons";
 import { receivableIncomeCategoryId } from "@/lib/receivable-income-category";
+import { allInstallmentsSettled } from "@/lib/record-settlement";
 
 export const Route = createFileRoute("/devedores")({
   head: () => ({
@@ -170,6 +171,11 @@ function DevedoresPage() {
                 const saved = await api.setReceivableInstallmentReceived(r.id, inst.id, !inst.received);
                 if (saved && !inst.received && r.installments.every(i => i.received || i.id === inst.id)) setCompleted(r);
               }}
+              onComplete={async () => {
+                if (!allInstallmentsSettled(r.installments)) return;
+                if (!await appConfirm(`Concluir "${r.name}"? Todas as ${r.installments.length} parcelas estão marcadas como recebidas. O registro será movido para "Quitado".`)) return;
+                if (await api.updateReceivable(r.id, { archived: true })) notify(`"${r.name}" concluído e movido para Quitado.`);
+              }}
               onRename={async (name) => { if (!await api.updateReceivable(r.id, { name })) throw new Error("Não foi possível salvar o nome"); notify("Nome atualizado nos ganhos."); }}
               onAppearance={async (patch) => { if (!await api.updateReceivable(r.id, patch)) throw new Error("Não foi possível salvar a aparência"); }}
               onUpdateInstallment={(inst, patch) => api.updateReceivableInstallment(r.id, inst.id, patch)}
@@ -195,7 +201,7 @@ function DevedoresPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-base font-semibold"><Check className="size-5 text-success" /> Quitado</h2>
-              <p className="mt-1 text-xs text-muted-foreground">{settledReceivables.length} {settledReceivables.length === 1 ? "devedor quitado" : "devedores quitados"}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{settledReceivables.length} {settledReceivables.length === 1 ? "devedor quitado" : "devedores quitados"} · todas as parcelas marcadas como recebidas</p>
             </div>
             <Button variant="outline" size="sm" aria-expanded={settledOpen} onClick={() => setSettledOpen(value => !value)}>
               {settledOpen ? <ChevronUp /> : <ChevronDown />}{settledOpen ? "Ocultar" : "Mostrar"}
@@ -458,10 +464,11 @@ function ReceivableForm({ banks, categories, onCreate, onCancel }: {
 }
 
 // ---------------- ROADMAP CARD ----------------
-function ReceivableCard({ receivable, bankName, onToggleReceived, onRename, onAppearance, onUpdateInstallment, onRemoveInstallment, onRemove }: {
+function ReceivableCard({ receivable, bankName, onToggleReceived, onComplete, onRename, onAppearance, onUpdateInstallment, onRemoveInstallment, onRemove }: {
   receivable: Receivable;
   bankName?: string;
   onToggleReceived: (i: ReceivableInstallment) => void;
+  onComplete: () => void | Promise<void>;
   onRename: (name: string) => void | Promise<void>;
   onAppearance: (patch: { color: string; icon: string }) => void | Promise<void>;
   onUpdateInstallment: (i: ReceivableInstallment, patch: { amount?: number; dueDate?: string }) => void | Promise<void>;
@@ -473,6 +480,7 @@ function ReceivableCard({ receivable, bankName, onToggleReceived, onRename, onAp
   const [nameDraft, setNameDraft] = useState(receivable.name);
   const Icon = RECEIVABLE_ICONS[(receivable.icon as ReceivableIconKey)] ?? HandCoins;
   const receivedCount = receivable.installments.filter(i => i.received).length;
+  const fullyReceived = allInstallmentsSettled(receivable.installments);
   const total = receivable.installments.reduce((s, i) => s + i.amount, 0);
   const receivedAmount = receivable.installments.filter(i => i.received).reduce((s, i) => s + i.amount, 0);
   const pct = total > 0 ? Math.round((receivedAmount / total) * 100) : 0;
@@ -518,7 +526,12 @@ function ReceivableCard({ receivable, bankName, onToggleReceived, onRename, onAp
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {fullyReceived && (
+            <button type="button" onClick={onComplete} className="inline-flex items-center gap-1.5 rounded-lg border border-success/50 bg-success/10 px-3 py-2 text-xs font-semibold text-success transition hover:bg-success/20 active:scale-95">
+              <CheckCircle2 className="size-4" /> Concluir recebimento
+            </button>
+          )}
           <InstallmentRecordEditor color={receivable.color} icon={receivable.icon} iconOptions={Object.entries(RECEIVABLE_ICONS).map(([id, icon]) => ({ id, icon, label: icon.displayName ?? id }))} onAppearance={onAppearance} kind="receivable" name={receivable.name} installments={receivable.installments} onRename={onRename} onUpdate={(inst, patch) => { const original = receivable.installments.find(i => i.id === inst.id); if (original) return onUpdateInstallment(original, patch); }} />
           <button onClick={() => setOpen(v => !v)} data-no-sound
 

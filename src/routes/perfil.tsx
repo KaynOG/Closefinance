@@ -20,6 +20,8 @@ import { LicenseCard } from "@/components/LicenseCard";
 import { usePrefs, setBabyMode, setTabHidden, HIDEABLE_TABS } from "@/lib/prefs";
 import { playToggleOn, playToggleOff } from "@/lib/sound";
 import { Baby, EyeOff } from "lucide-react";
+import { ExperienceLevelSelector } from "@/components/ExperienceLevelSelector";
+import { isRouteAllowedForExperience, type ExperienceLevel } from "@/lib/experience-levels";
 
 
 export const Route = createFileRoute("/perfil")({
@@ -151,6 +153,10 @@ function PerfilPage() {
       </section>
 
       <section className="mb-6">
+        <ExperienceLevelCard />
+      </section>
+
+      <section className="mb-6">
         <SecurityPanel />
       </section>
 
@@ -230,6 +236,36 @@ function PersonalDataCollapsible({ form, setForm, save, saved }: {
             </div>
           </form>
         </div>
+      </div>
+    </GlassCard>
+  );
+}
+
+function ExperienceLevelCard() {
+  const [, api, user] = useStore();
+  const [level, setLevel] = useState<ExperienceLevel>(user?.experienceLevel ?? "advanced");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => setLevel(user?.experienceLevel ?? "advanced"), [user?.experienceLevel]);
+  if (!user) return null;
+
+  async function saveLevel() {
+    setSaving(true);
+    const result = await api.updateProfile({ experienceLevel: level });
+    setSaving(false);
+    if (result?.ok) notify("Nível de experiência atualizado. Seu menu já foi ajustado.");
+    else notify("Não foi possível atualizar o nível. Tente novamente.");
+  }
+
+  return (
+    <GlassCard hideKey="perfil-experience" hideLabel="Nível de experiência">
+      <SectionTitle title="Nível de experiência financeira" subtitle="escolha as ferramentas que aparecem no seu menu" />
+      <p className="mb-4 text-xs leading-relaxed text-muted-foreground">Você pode mudar a qualquer momento. Seus registros não são apagados ao trocar de nível.</p>
+      <ExperienceLevelSelector value={level} onChange={setLevel} idPrefix="profile-experience" />
+      <div className="mt-4 flex items-center gap-3">
+        <Button type="button" onClick={saveLevel} disabled={saving || level === (user.experienceLevel ?? "advanced")}>
+          <Save /> {saving ? "Salvando…" : "Salvar nível"}
+        </Button>
+        {level === (user.experienceLevel ?? "advanced") && <span className="text-[11px] font-mono text-muted-foreground">Nível atual salvo</span>}
       </div>
     </GlassCard>
   );
@@ -591,6 +627,7 @@ function BabyToggle() {
 
 function HiddenTabsCard() {
   const { hiddenTabs } = usePrefs();
+  const [, , user] = useStore();
   const [open, setOpen] = useState(false);
   return (
     <GlassCard hideKey="perfil-tabs" hideLabel="Abas visíveis">
@@ -601,7 +638,7 @@ function HiddenTabsCard() {
         </button>
       </div>
       {open && <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        {HIDEABLE_TABS.map(t => {
+        {HIDEABLE_TABS.filter(t => isRouteAllowedForExperience(user?.experienceLevel, t.to)).map(t => {
           const visible = !hiddenTabs.includes(t.to);
           return (
             <li key={t.to} className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5">

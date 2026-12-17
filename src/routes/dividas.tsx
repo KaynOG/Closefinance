@@ -18,13 +18,14 @@ import {
   CreditCard, Banknote, Coins, Fuel, Utensils, Shirt, Dumbbell, Baby, Book, Music,
   Gamepad2, Tv, Wifi, Droplets, Flame, Wrench, Hammer, Sofa, Bike, Bus, Ship,
   Stethoscope, Pill, Scissors, Gift, Briefcase, Building2, Store, Scale, Trees,
-  Laptop, Camera, PawPrint, Sparkles, Cigarette, Wine, Coffee, Church, Umbrella,
+  Laptop, Camera, PawPrint, Sparkles, Cigarette, Wine, Coffee, Church, Umbrella, CheckCircle2,
 } from "lucide-react";
 import { notify } from "@/lib/notify";
 import { RecordOrderControls, RecordMoveButtons, useRecordOrder } from "@/components/RecordOrderControls";
 import { orderRecords, moveRecord } from "@/lib/record-order";
 import { playExpense } from "@/lib/sound";
 import { EXTRA_ICONS } from "@/lib/extra-icons";
+import { allInstallmentsSettled } from "@/lib/record-settlement";
 
 export const Route = createFileRoute("/dividas")({
   head: () => ({
@@ -182,6 +183,11 @@ function DividasPage() {
                   }
                 }
               }}
+              onComplete={async () => {
+                if (!allInstallmentsSettled(d.installments)) return;
+                if (!await appConfirm(`Concluir a dívida "${d.name}"? Todas as ${d.installments.length} parcelas estão marcadas como pagas. Ela será movida para "Dívidas pagas".`)) return;
+                if (await api.updateDebt(d.id, { archived: true })) notify(`"${d.name}" concluída e movida para Dívidas pagas.`);
+              }}
               onRename={async (name) => { if (!await api.updateDebt(d.id, { name })) throw new Error("Não foi possível salvar o nome"); notify("Nome da dívida atualizado nos gastos."); }}
               onAppearance={async (patch) => { if (!await api.updateDebt(d.id, patch)) throw new Error("Não foi possível salvar a aparência"); }}
               onUpdateInstallment={(inst, patch) => api.updateInstallment(d.id, inst.id, patch)}
@@ -209,7 +215,7 @@ function DividasPage() {
               <div className="size-9 rounded-lg grid place-items-center bg-[#2BD9A1]/15 text-[#2BD9A1]"><Check className="size-4" /></div>
               <div>
                 <h2 className="text-base font-semibold">Dívidas pagas</h2>
-                <p className="text-[11px] font-mono text-muted-foreground">{paidDebts.length} {paidDebts.length === 1 ? "dívida quitada" : "dívidas quitadas"} 🎉</p>
+                <p className="text-[11px] font-mono text-muted-foreground">{paidDebts.length} {paidDebts.length === 1 ? "dívida quitada" : "dívidas quitadas"} · todas as parcelas marcadas como pagas 🎉</p>
               </div>
             </div>
             <button onClick={() => setPaidOpen(o => !o)} data-no-sound aria-expanded={paidOpen}
@@ -479,10 +485,11 @@ function DebtForm({ banks, categories, onCreate, onCancel }: {
 }
 
 // ---------------- ROADMAP CARD ----------------
-function DebtCard({ debt, bankName, onTogglePaid, onRename, onAppearance, onUpdateInstallment, onRemoveInstallment, onRemove }: {
+function DebtCard({ debt, bankName, onTogglePaid, onComplete, onRename, onAppearance, onUpdateInstallment, onRemoveInstallment, onRemove }: {
   debt: Debt;
   bankName?: string;
   onTogglePaid: (i: DebtInstallment) => void;
+  onComplete: () => void | Promise<void>;
   onRename: (name: string) => void | Promise<void>;
   onAppearance: (patch: { color: string; icon: string }) => void | Promise<void>;
   onUpdateInstallment: (i: DebtInstallment, patch: { amount?: number; dueDate?: string }) => void | Promise<void>;
@@ -494,6 +501,7 @@ function DebtCard({ debt, bankName, onTogglePaid, onRename, onAppearance, onUpda
   const [nameDraft, setNameDraft] = useState(debt.name);
   const Icon = DEBT_ICONS[(debt.icon as DebtIconKey)] ?? Wallet;
   const paidCount = debt.installments.filter(i => i.paid).length;
+  const fullyPaid = allInstallmentsSettled(debt.installments);
   const total = debt.installments.reduce((s, i) => s + i.amount, 0);
   const paidAmount = debt.installments.filter(i => i.paid).reduce((s, i) => s + i.amount, 0);
   const pct = total > 0 ? Math.round((paidAmount / total) * 100) : 0;
@@ -539,7 +547,12 @@ function DebtCard({ debt, bankName, onTogglePaid, onRename, onAppearance, onUpda
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {fullyPaid && (
+            <button type="button" onClick={onComplete} className="inline-flex items-center gap-1.5 rounded-lg border border-success/50 bg-success/10 px-3 py-2 text-xs font-semibold text-success transition hover:bg-success/20 active:scale-95">
+              <CheckCircle2 className="size-4" /> Concluir dívida
+            </button>
+          )}
           <InstallmentRecordEditor color={debt.color} icon={debt.icon} iconOptions={Object.entries(DEBT_ICONS).map(([id, icon]) => ({ id, icon, label: icon.displayName ?? id }))} onAppearance={onAppearance} kind="debt" name={debt.name} installments={debt.installments} onRename={onRename} onUpdate={(inst, patch) => { const original = debt.installments.find(i => i.id === inst.id); if (original) return onUpdateInstallment(original, patch); }} />
           <button onClick={() => setOpen(v => !v)} data-no-sound
 

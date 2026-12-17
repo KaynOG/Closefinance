@@ -419,6 +419,7 @@ export type Database = {
           cash_amount: number
           created_at: string
           email: string | null
+          experience_level: string
           friend_code: string | null
           gender: string | null
           hidden_tabs: string[]
@@ -442,6 +443,7 @@ export type Database = {
           cash_amount?: number
           created_at?: string
           email?: string | null
+          experience_level?: string
           friend_code?: string | null
           gender?: string | null
           hidden_tabs?: string[]
@@ -464,6 +466,7 @@ export type Database = {
           cash_amount?: number
           created_at?: string
           email?: string | null
+          experience_level?: string
           friend_code?: string | null
           gender?: string | null
           hidden_tabs?: string[]

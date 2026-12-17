@@ -27,6 +27,7 @@ import { getRank } from "@/lib/ranks";
 import { Logo } from "./Logo";
 import { installGlobalClickSounds } from "@/lib/sound";
 import { initTheme } from "@/lib/theme";
+import { isRouteAllowedForExperience } from "@/lib/experience-levels";
 const ConsentModal = lazy(() => import("./ConsentModal").then((m) => ({ default: m.ConsentModal })));
 const SavingsMonitor = lazy(() => import("./SavingsMonitor").then((m) => ({ default: m.SavingsMonitor })));
 const OnboardingModal = lazy(() => import("./OnboardingModal").then((m) => ({ default: m.OnboardingModal })));
@@ -66,7 +67,8 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [deferred, setDeferred] = useState(false);
   const prefs = usePrefs();
-  const nav = NAV_ALL.filter(n => (n.to === "/bebe" ? prefs.babyMode : !prefs.hiddenTabs.includes(n.to)));
+  const nav = NAV_ALL.filter(n => isRouteAllowedForExperience(user?.experienceLevel, n.to) && (n.to === "/bebe" ? prefs.babyMode : !prefs.hiddenTabs.includes(n.to)));
+  const routeAllowed = pathname === "/auth" || isRouteAllowedForExperience(user?.experienceLevel, pathname);
 
   useEffect(() => {
     setMounted(true);
@@ -87,11 +89,14 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
+  useEffect(() => {
+    if (mounted && user && !state.loading && !routeAllowed) navigate({ to: "/", replace: true });
+  }, [mounted, user, state.loading, routeAllowed, navigate]);
 
-  if (!user || !mounted) {
+  if (!user || !mounted || !routeAllowed) {
     return (
       <div className="min-h-screen grid place-items-center gap-3 text-sm text-muted-foreground font-mono">
-        {state.loading || !mounted ? (
+        {state.loading || !mounted || !routeAllowed ? (
           <span className="block size-9 rounded-full border-2 border-primary/25 border-t-primary animate-spin" />
         ) : null}
       </div>
