@@ -21,13 +21,14 @@ type Row = Record<string, unknown>;
 async function fetchBusinessRows(table: BusinessTable, companyId: string): Promise<Row[]> {
   const rows: Row[] = [];
   const order = table === "business_sales" ? "sale_date" : table === "business_expenses" ? "expense_date" : table === "business_purchases" ? "purchase_date" : "created_at";
-  for (let from = 0; ; from += 1000) {
+  for (let from = 0; ;) {
     const { data, error } = await supabase.from(table).select("*").eq("company_id", companyId)
       .order(order, { ascending: false }).order("id").range(from, from + 999);
     if (error) throw error;
     const page = (data ?? []) as unknown as Row[];
     rows.push(...page);
-    if (page.length < 1000) return rows;
+    if (page.length === 0) return rows;
+    from += page.length;
   }
 }
 
@@ -39,9 +40,20 @@ export function mapBusinessCompany(row: Row): BusinessCompany {
 }
 
 export async function loadBusinessCompanies(userId: string): Promise<BusinessCompany[]> {
-  const { data, error } = await supabase.from("business_companies").select("*").eq("user_id", userId).order("created_at");
-  if (error) throw error;
-  return ((data ?? []) as unknown as Row[]).map(mapBusinessCompany);
+  return (await fetchCompanyRows(userId)).map(mapBusinessCompany);
+}
+
+async function fetchCompanyRows(userId: string): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let from = 0; ;) {
+    const { data, error } = await supabase.from("business_companies").select("*").eq("user_id", userId)
+      .order("created_at").order("id").range(from, from + 999);
+    if (error) throw error;
+    const page = (data ?? []) as unknown as Row[];
+    if (page.length === 0) return rows;
+    rows.push(...page);
+    from += page.length;
+  }
 }
 
 export async function loadBusinessData(companyId: string): Promise<BusinessData> {
@@ -157,9 +169,7 @@ const BACKUP_KEYS: Record<BusinessTable, string> = {
 
 /** Full, owner-scoped rows for the encrypted local backup; access keys are never exported. */
 export async function exportBusinessBackup(userId: string): Promise<Record<string, unknown>> {
-  const { data: companyRows, error } = await supabase.from("business_companies").select("*").eq("user_id", userId).order("created_at");
-  if (error) throw error;
-  const companies = (companyRows ?? []) as unknown as Row[];
+  const companies = await fetchCompanyRows(userId);
   const payload: Record<string, unknown> = { companies };
   for (const table of BUSINESS_TABLES) payload[BACKUP_KEYS[table]] = [];
   const logos: Array<{ path: string; contentType: string; dataBase64: string }> = [];

@@ -169,6 +169,13 @@
       "when": 1797508442080,
       "tag": "0023_authorize_business_backup_restore",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797562000006,
+      "tag": "0024_protect_business_company_entitlements",
+      "breakpoints": true
     }
   ]
 }
