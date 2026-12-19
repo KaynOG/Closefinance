@@ -74,7 +74,7 @@ export function BusinessSaleForm({ companyId, clients, products, onSaved }: {
       <SectionTitle title="Gerar venda" subtitle="produtos tabelados com preço ajustável nesta venda" />
       {!clients.length || !activeProducts.length ? (
         <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-          Cadastre pelo menos um cliente e um produto ativo na seção <strong className="text-foreground">Cadastros</strong> e informe a quantidade disponível em <strong className="text-foreground">Visão geral → Controle de estoque</strong> antes de vender.
+          Cadastre pelo menos um cliente e um produto ativo na seção <strong className="text-foreground">Cadastros</strong> e informe a quantidade disponível no cadastro ou em <strong className="text-foreground">Mercadorias → Controle de estoque</strong> antes de vender.
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">

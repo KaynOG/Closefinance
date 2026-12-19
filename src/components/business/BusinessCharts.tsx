@@ -21,7 +21,7 @@ export function BusinessMonthlyChart({ data }: { data: BusinessChartPoint[] }) {
         <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} />
         <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.35 }} />
         <Legend wrapperStyle={{ fontFamily: "JetBrains Mono", fontSize: 11 }} />
-        <Bar dataKey="vendas" name="Vendas" fill={colors.c3} radius={[7, 7, 2, 2]} animationDuration={700} />
+        <Bar dataKey="vendas" name="Parcelas do mês" fill={colors.c3} radius={[7, 7, 2, 2]} animationDuration={700} />
         <Bar dataKey="custos" name="Custos + mercadoria" fill={colors.c2} radius={[7, 7, 2, 2]} animationDuration={700} animationBegin={100} />
         <Bar dataKey="investimentos" name="Investimentos" fill={colors.c1} radius={[7, 7, 2, 2]} animationDuration={700} animationBegin={180} />
       </BarChart>
@@ -45,4 +45,11 @@ export function BusinessPaymentChart({ data }: { data: Array<{ method: BusinessP
       </PieChart>
     </ResponsiveContainer>
   );
+}
+
+export function BusinessProductSalesChart({ data }: { data: Array<{ productId: string; name: string; value: number }> }) {
+  const colors = useChartColors();
+  const palette = [colors.c1, colors.c2, colors.c3, colors.c4];
+  if (!data.length) return <div className="grid h-full place-items-center text-center text-sm text-muted-foreground">Nenhum produto vendido no mês selecionado.</div>;
+  return <ResponsiveContainer width="100%" height="100%"><BarChart data={data} margin={{ top: 12, right: 8, left: -12, bottom: 16 }}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="name" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} interval={0} tickFormatter={name => String(name).length > 18 ? `${String(name).slice(0, 18)}…` : String(name)} /><YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} /><Tooltip content={<ChartTooltip showTotal={false} />} cursor={{ fill: "var(--muted)", opacity: 0.35 }} /><Bar dataKey="value" name="Valor total vendido" radius={[7, 7, 2, 2]} animationDuration={700}>{data.map((item, index) => <Cell key={item.productId} fill={palette[index % palette.length] ?? colors.c1} />)}</Bar></BarChart></ResponsiveContainer>;
 }

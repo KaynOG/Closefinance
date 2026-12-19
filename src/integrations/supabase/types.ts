@@ -1600,6 +1600,26 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      update_business_sale: {
+        Args: { p_payload: Json }
+        Returns: {
+          client_id: string
+          company_id: string
+          created_at: string
+          id: string
+          installments_total: number
+          notes: string | null
+          payment_method: string
+          sale_date: string
+          total_amount: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "business_sales"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       user_business_company_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

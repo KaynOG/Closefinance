@@ -198,19 +198,19 @@ function sum(values: number[]): number {
 }
 
 export function summarizeBusinessMonth(data: BusinessData, month: string): BusinessMonthSummary {
-  const monthSales = data.sales.filter(sale => sale.saleDate.startsWith(month));
   const monthExpenses = data.expenses.filter(expense => expense.expenseDate.startsWith(month));
   const merchandise = sum(data.purchases.filter(purchase => purchase.purchaseDate.startsWith(month)).map(purchase => purchase.totalAmount));
   const costs = sum(monthExpenses.filter(expense => expense.kind === "cost").map(expense => expense.amount)) + merchandise;
   const investments = sum(monthExpenses.filter(expense => expense.kind === "investment").map(expense => expense.amount));
   const received = sum(data.saleInstallments.filter(installment => installment.received && (installment.receivedDate ?? installment.dueDate).startsWith(month)).map(installment => installment.amount));
   const dueThisMonth = sum(data.saleInstallments.filter(installment => !installment.received && installment.dueDate.startsWith(month)).map(installment => installment.amount));
-  const sales = sum(monthSales.map(sale => sale.totalAmount));
+  const monthlyInstallments = data.saleInstallments.filter(installment => installment.dueDate.startsWith(month));
+  const sales = sum(monthlyInstallments.map(installment => installment.amount));
   const outputs = sum([costs, investments]);
   return {
     sales, costs, investments, merchandise, outputs,
     balance: sum([sales, -outputs]),
-    received, dueThisMonth, saleCount: monthSales.length,
+    received, dueThisMonth, saleCount: new Set(monthlyInstallments.map(installment => installment.saleId)).size,
   };
 }
 
@@ -280,8 +280,24 @@ export function businessPaymentBreakdown(data: BusinessData, month: string): Arr
   return (Object.keys(BUSINESS_PAYMENT_LABELS) as BusinessPaymentMethod[]).map(method => ({
     method,
     name: BUSINESS_PAYMENT_LABELS[method],
-    value: sum(data.sales.filter(sale => sale.saleDate.startsWith(month) && sale.paymentMethod === method).map(sale => sale.totalAmount)),
+    value: sum(data.saleInstallments.filter(installment => installment.dueDate.startsWith(month) && data.sales.some(sale => sale.id === installment.saleId && sale.paymentMethod === method)).map(installment => installment.amount)),
   }));
+}
+
+export function saleEditSnapshot(sale: BusinessSale, items: BusinessSaleItem[], installments: BusinessSaleInstallment[]) {
+  return {
+    sale: { clientId: sale.clientId, saleDate: sale.saleDate, paymentMethod: sale.paymentMethod, notes: sale.notes, totalAmount: sale.totalAmount },
+    items: [...items].sort((a, b) => a.id.localeCompare(b.id)).map(item => ({ id: item.id, quantity: item.quantity, unitPrice: item.unitPrice })),
+    installments: [...installments].sort((a, b) => a.id.localeCompare(b.id)).map(item => ({ id: item.id, amount: item.amount, dueDate: item.dueDate, received: item.received, receivedDate: item.receivedDate })),
+  };
+}
+
+export function redistributePendingSale(total: number, installments: BusinessSaleInstallment[]): number[] {
+  const remaining = Math.round(total * 100) - installments.filter(item => item.received).reduce((sum, item) => sum + Math.round(item.amount * 100), 0);
+  const pending = installments.filter(item => !item.received).length;
+  if (remaining < 0 || (!pending && remaining !== 0)) throw new Error("O total não pode alterar valores já recebidos.");
+  let index = 0;
+  return installments.map(item => item.received ? item.amount : (Math.floor(remaining / pending) + (index++ < remaining % pending ? 1 : 0)) / 100);
 }
 
 export function formatCpf(value: string): string {

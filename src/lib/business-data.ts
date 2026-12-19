@@ -79,6 +79,7 @@ export interface BusinessDashboardData {
   series: Array<{ month: string; vendas: number; custos: number; investimentos: number }>;
   payments: Array<{ method: BusinessPaymentMethod; name: string; value: number }>;
   overdue: OverdueClient[];
+  productTotals: Array<{ productId: string; name: string; value: number }>;
   margins: Array<{ productId: string; name: string; quantity: number; revenue: number; knownRevenue: number; cost: number; missingCost: number; gain: number; percent: number | null }>;
 }
 
@@ -96,12 +97,14 @@ export async function loadBusinessDashboard(companyId: string, month: string): P
     series: Array<{ month: string; vendas: number | string; custos: number | string; investimentos: number | string }>;
     payments: Array<{ method: BusinessPaymentMethod; value: number | string }>;
     overdue: Array<Omit<OverdueClient, "amount"> & { amount: number | string }>;
+    productTotals?: Array<{ productId: string; name: string; value: number | string }>;
   };
   return {
     summary: Object.fromEntries(Object.entries(raw.summary).map(([key, value]) => [key, Number(value)])) as unknown as BusinessMonthSummary,
     series: (raw.series ?? []).map(point => ({ month: point.month, vendas: Number(point.vendas), custos: Number(point.custos), investimentos: Number(point.investimentos) })),
     payments: (raw.payments ?? []).map(item => ({ method: item.method, name: BUSINESS_PAYMENT_LABELS[item.method], value: Number(item.value) })),
     overdue: (raw.overdue ?? []).map(item => ({ ...item, amount: Number(item.amount), installments: Number(item.installments) })),
+    productTotals: (raw.productTotals ?? []).map(item => ({ ...item, value: Number(item.value) })),
     margins: ((marginResult.data ?? []) as unknown as Row[]).map(row => {
       const knownRevenue = Number(row.knownRevenue);
       const cost = Number(row.cost);

@@ -28,7 +28,7 @@ export function BusinessCatalogs({ companyId, clients, suppliers, products, onSa
 }
 
 function ProductCatalog({ companyId, products, onSaved }: { companyId: string; products: BusinessProduct[]; onSaved: Saved }) {
-  const blank = { name: "", price: "", purchasePrice: "", unit: "un" };
+  const blank = { name: "", price: "", purchasePrice: "", unit: "un", stockQuantity: "" };
   const [form, setForm] = useState(blank);
   const [editing, setEditing] = useState<BusinessProduct | null>(null);
   const [editForm, setEditForm] = useState(blank);
@@ -37,11 +37,13 @@ function ProductCatalog({ companyId, products, onSaved }: { companyId: string; p
     event.preventDefault();
     const price = parseBRL(form.price) || 0;
     const purchasePrice = form.purchasePrice.trim() ? parseBRL(form.purchasePrice) : null;
+    const stockQuantity = form.stockQuantity.trim() ? Number(form.stockQuantity.replace(",", ".")) : null;
+    if (stockQuantity !== null && (!Number.isFinite(stockQuantity) || stockQuantity < 0 || stockQuantity >= 1e12)) return notify("Informe uma quantidade de estoque válida, igual ou maior que zero.");
     if (!form.name.trim() || price <= 0) return notify("Informe o nome e um preço de venda maior que zero.");
     if (purchasePrice !== null && (!Number.isFinite(purchasePrice) || purchasePrice < 0)) return notify("Informe um preço de compra válido ou deixe o campo em branco.");
     setBusy(true);
     try {
-      const { error } = await supabase.from("business_products").insert({ company_id: companyId, name: form.name.trim(), price, purchase_price: purchasePrice, unit: form.unit.trim() || "un" });
+      const { error } = await supabase.from("business_products").insert({ company_id: companyId, name: form.name.trim(), price, purchase_price: purchasePrice, stock_quantity: stockQuantity, unit: form.unit.trim() || "un" });
       if (error) throw error;
       setForm(blank); notify("Produto adicionado ao catálogo."); await onSaved();
     } catch (error) { notify(error instanceof Error ? error.message : "Não foi possível salvar o produto."); }
@@ -82,11 +84,13 @@ function ProductCatalog({ companyId, products, onSaved }: { companyId: string; p
         <label><span className="field-label">Preço de venda</span><input aria-label="Preço de venda do novo produto" inputMode="decimal" placeholder="0,00" value={form.price} onChange={event => setForm({ ...form, price: event.target.value })} className={inputCls} /></label>
       </div>
       <label className="block"><span className="field-label">Unidade</span><AppSelect aria-label="Unidade do novo produto" value={form.unit} onChange={event => setForm({ ...form, unit: event.target.value })} className={inputCls}>{unitOptions}</AppSelect></label>
+      <label className="block"><span className="field-label">Quantidade inicial em estoque (opcional)</span><input aria-label="Quantidade em estoque do novo produto" inputMode="decimal" placeholder="Ex.: 10" value={form.stockQuantity} onChange={event => setForm({ ...form, stockQuantity: event.target.value })} className={inputCls} /></label>
+      <p className="text-xs text-muted-foreground">Reposições e ajustes ficam em Mercadorias → Controle de estoque.</p>
       <Button type="submit" disabled={busy} className="w-full"><Plus />Adicionar produto</Button>
     </form>
     <div className="mt-3 max-h-[420px] space-y-2 overflow-y-auto">{!products.length ? <Empty text="Nenhum produto cadastrado." /> : products.map(product => <div key={product.id} className="rounded-xl border border-border p-3">
       <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{product.name}</p><p className="mt-1 font-mono text-xs text-primary">Venda: {formatBRL(product.price)} / {product.unit}</p><p className="mt-0.5 font-mono text-[11px] text-muted-foreground">Compra: {product.purchasePrice === null ? "não informado" : formatBRL(product.purchasePrice)}</p></div><span className={`rounded-md px-1.5 py-0.5 font-mono text-[9px] ${product.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{product.active ? "ativo" : "inativo"}</span></div>
-      <div className="mt-2 flex justify-end gap-1"><Button type="button" size="sm" variant="ghost" onClick={() => toggle(product)}>{product.active ? "Desativar" : "Ativar"}</Button><Button type="button" size="icon" variant="ghost" aria-label={`Editar ${product.name}`} onClick={() => { setEditing(product); setEditForm({ name: product.name, price: product.price.toFixed(2).replace(".", ","), purchasePrice: product.purchasePrice?.toFixed(2).replace(".", ",") ?? "", unit: product.unit }); }}><Pencil /></Button><Button type="button" size="icon" variant="ghost" aria-label={`Apagar ${product.name}`} onClick={() => remove(product)}><Trash2 className="text-destructive" /></Button></div>
+      <div className="mt-2 flex justify-end gap-1"><Button type="button" size="sm" variant="ghost" onClick={() => toggle(product)}>{product.active ? "Desativar" : "Ativar"}</Button><Button type="button" size="icon" variant="ghost" aria-label={`Editar ${product.name}`} onClick={() => { setEditing(product); setEditForm({ name: product.name, price: product.price.toFixed(2).replace(".", ","), purchasePrice: product.purchasePrice?.toFixed(2).replace(".", ",") ?? "", unit: product.unit, stockQuantity: "" }); }}><Pencil /></Button><Button type="button" size="icon" variant="ghost" aria-label={`Apagar ${product.name}`} onClick={() => remove(product)}><Trash2 className="text-destructive" /></Button></div>
     </div>)}</div>
     <Dialog open={!!editing} onOpenChange={open => { if (!open) setEditing(null); }}><DialogContent><DialogHeader><DialogTitle>Editar produto</DialogTitle><DialogDescription>O novo preço de venda vale para as próximas vendas.</DialogDescription></DialogHeader><form onSubmit={saveEdit} className="space-y-3"><label className="block"><span className="field-label">Nome</span><input aria-label="Nome do produto em edição" value={editForm.name} onChange={event => setEditForm({ ...editForm, name: event.target.value })} className={inputCls} /></label><label className="block"><span className="field-label">Preço de compra (opcional)</span><input aria-label="Preço de compra do produto em edição" inputMode="decimal" placeholder="0,00" value={editForm.purchasePrice} onChange={event => setEditForm({ ...editForm, purchasePrice: event.target.value })} className={inputCls} /></label><label className="block"><span className="field-label">Preço de venda</span><input aria-label="Preço de venda do produto em edição" inputMode="decimal" value={editForm.price} onChange={event => setEditForm({ ...editForm, price: event.target.value })} className={inputCls} /></label><label className="block"><span className="field-label">Unidade</span><AppSelect aria-label="Unidade do produto em edição" value={editForm.unit} onChange={event => setEditForm({ ...editForm, unit: event.target.value })} className={inputCls}>{unitOptions}</AppSelect></label><Button type="submit" disabled={busy} className="w-full">Salvar produto</Button></form></DialogContent></Dialog>
   </GlassCard>;

@@ -5,6 +5,9 @@ import {
   buildOverdueClients,
   businessSaleTotal,
   businessGrossMargin,
+  businessPaymentBreakdown,
+  buildBusinessSeries,
+  redistributePendingSale,
   searchStockProducts,
   EMPTY_BUSINESS_DATA,
   isOptionalCpfValid,
@@ -52,6 +55,7 @@ describe("gestão empresarial", () => {
     const summary = summarizeBusinessMonth({
       ...EMPTY_BUSINESS_DATA,
       sales: [{ id: "s1", companyId: "c", clientId: "cl", saleDate: "2026-12-10", paymentMethod: "pix", totalAmount: 500, installmentsTotal: 1, notes: null, createdAt: "" }],
+      saleInstallments: [{ id: "i1", companyId: "c", saleId: "s1", number: 1, amount: 500, dueDate: "2026-12-10", received: false, receivedDate: null }],
       expenses: [
         { id: "e1", companyId: "c", name: "Aluguel", amount: 100, expenseDate: "2026-12-01", kind: "cost", supplierId: null, notes: null },
         { id: "e2", companyId: "c", name: "Computador", amount: 80, expenseDate: "2026-12-02", kind: "investment", supplierId: null, notes: null },
@@ -80,6 +84,25 @@ describe("gestão empresarial", () => {
     }, "2026-12-17");
     expect(overdue).toHaveLength(1);
     expect(overdue[0]).toMatchObject({ clientName: "Ana", amount: 100, installments: 2, oldestDueDate: "2026-12-01" });
+  });
+
+  it("considera só parcelas com vencimento no mês, inclusive de vendas anteriores, em resumo, gráficos e pagamentos", () => {
+    const data = {
+      ...EMPTY_BUSINESS_DATA,
+      sales: [{ id: "s", companyId: "c", clientId: "cl", saleDate: "2026-11-10", paymentMethod: "pix" as const, totalAmount: 900, installmentsTotal: 3, notes: null, createdAt: "" }],
+      saleInstallments: ["2026-11-10", "2026-12-10", "2027-01-10"].map((dueDate, index) => ({ id: String(index), companyId: "c", saleId: "s", number: index + 1, amount: 300, dueDate, received: false, receivedDate: null })),
+    };
+    expect(summarizeBusinessMonth(data, "2026-12")).toMatchObject({ sales: 300, balance: 300, saleCount: 1 });
+    expect(buildBusinessSeries(data, "2026-12", 2).map(item => item.vendas)).toEqual([300, 300]);
+    expect(businessPaymentBreakdown(data, "2026-12").find(item => item.method === "pix")?.value).toBe(300);
+    expect(summarizeBusinessMonth(data, "2027-02").sales).toBe(0);
+  });
+
+  it("redistribui o novo total da venda só nas pendentes, preservando recebimentos e centavos", () => {
+    const installments = [true, false, false].map((received, index) => ({ id: String(index), companyId: "c", saleId: "s", number: index + 1, amount: 100, dueDate: "2026-12-10", received, receivedDate: received ? "2026-12-10" : null }));
+    expect(redistributePendingSale(350.01, installments)).toEqual([100, 125.01, 125]);
+    expect(() => redistributePendingSale(50, installments)).toThrow("valores já recebidos");
+    expect(() => redistributePendingSale(400, installments.map(item => ({ ...item, received: true })))).toThrow();
   });
 
   it("aceita CPF em branco e valida o documento quando preenchido", () => {
