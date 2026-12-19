@@ -72,3 +72,8 @@
 - [x] Adicionar preço de compra opcional ao cadastro, edição, exibição e backup dos produtos.
 - [x] Tornar o CPF opcional no cadastro e na edição de clientes, validando-o quando preenchido.
 - [x] Testar as regras e verificar os dois fluxos na área Empreendedor.
+
+- [x] Mostrar margem bruta por produto vendido no mês, preservando o custo da época.
+- [x] Adicionar controle persistente de estoque e baixa atômica nas vendas.
+- [x] Sugerir produtos em estoque desde a primeira letra e preservar estoque/custos no backup.
+- [x] Testar cálculos, venda, estoque, busca e persistência na interface.

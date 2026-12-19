@@ -16,6 +16,7 @@ import { BusinessExpensesList } from "@/components/business/BusinessExpensesList
 import { BusinessPurchaseForm } from "@/components/business/BusinessPurchaseForm";
 import { BusinessPurchasesList } from "@/components/business/BusinessPurchasesList";
 import { BusinessCatalogs } from "@/components/business/BusinessCatalogs";
+import { BusinessInventory, BusinessProductMargins } from "@/components/business/BusinessInventory";
 import { useStore, formatBRL } from "@/lib/store";
 import { isAdmin } from "@/lib/license";
 import { businessLogoUrl, emptyBusinessData, loadBusinessCompanies, loadBusinessDashboard, loadBusinessData, type BusinessDashboardData } from "@/lib/business-data";
@@ -155,7 +156,8 @@ function EntrepreneurPage() {
     <TutorialBox storageKey="empreendedor" title="Como organizar sua empresa" steps={[
       "Ative uma empresa com a chave fornecida pelo ADM. O administrador pode criar a própria empresa diretamente.",
       "Em Cadastros, registre clientes com CPF opcional, fornecedores e produtos com preços de compra e venda.",
-      "Gere vendas com vários itens, ajuste o preço negociado e acompanhe cada recebimento no roadmap.",
+      "Em Visão geral, informe o saldo disponível no Controle de estoque. Atualize esse saldo ao repor mercadorias.",
+      "Gere vendas buscando produtos pela primeira letra, ajuste o preço negociado e acompanhe os recebimentos. A venda reduz o estoque; a margem bruta usa o custo salvo naquele momento.",
       "Registre saídas como custo ou investimento e compras de mercadoria com suas parcelas.",
       "Use o seletor de mês no topo para comparar o painel. Nada aqui altera suas finanças pessoais ou seus bancos.",
     ]} tip="Marque recebimentos e pagamentos somente quando realmente acontecerem; as parcelas vencidas alimentam o bloco de clientes atrasados." />
@@ -177,7 +179,7 @@ function EntrepreneurPage() {
       <nav aria-label="Seções da gestão empresarial" className="mb-5 flex gap-2 overflow-x-auto pb-1">{sections.map(item => <button key={item.id} type="button" aria-pressed={section === item.id} onClick={() => setSection(item.id)} className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition ${section === item.id ? "border-primary bg-primary text-primary-foreground shadow-[var(--shadow-glow-violet)]" : "border-border bg-muted/30 text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}><item.icon className="size-4" />{item.label}</button>)}</nav>
 
       {dataLoading && !dashboard ? <LoadingCard label="Organizando os números da empresa…" /> : <>
-        {section === "overview" && dashboard && <Overview dashboard={dashboard} chartSeries={chartSeries} monthSales={monthSales.length} data={data} month={month} onShowSales={() => setSection("sales")} />}
+        {section === "overview" && dashboard && <><Overview dashboard={dashboard} chartSeries={chartSeries} monthSales={monthSales.length} data={data} month={month} onShowSales={() => setSection("sales")} /><div className="mt-4 space-y-4"><BusinessProductMargins margins={dashboard.margins} /><BusinessInventory key={company.id} companyId={company.id} products={data.products} onSaved={refresh} /></div></>}
         {section === "sales" && <div className="space-y-4"><BusinessSaleForm companyId={company.id} clients={data.clients} products={data.products} onSaved={refresh} /><SectionTitle title="Vendas do mês" subtitle={`${monthSales.length} vendas · clique nas parcelas para confirmar recebimentos`} /><BusinessSalesList sales={data.sales} clients={data.clients} items={data.saleItems} installments={data.saleInstallments} month={month} onChanged={refresh} /></div>}
         {section === "expenses" && dashboard && <div className="space-y-4"><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Stat label="Custos + mercadoria" value={formatBRL(dashboard.summary.costs)} accent="crimson" /><Stat label="Investimentos" value={formatBRL(dashboard.summary.investments)} accent="violet" /><Stat label="Total de saídas" value={formatBRL(dashboard.summary.outputs)} accent="yellow" /><Stat label="Resultado após saídas" value={formatBRL(dashboard.summary.balance)} accent={dashboard.summary.balance >= 0 ? "success" : "danger"} /></div><BusinessExpenseForm companyId={company.id} suppliers={data.suppliers} onSaved={refresh} /><SectionTitle title="Saídas do mês" subtitle="custos e investimentos lançados manualmente; mercadorias ficam na própria seção" /><BusinessExpensesList expenses={data.expenses} suppliers={data.suppliers} month={month} onChanged={refresh} /></div>}
         {section === "purchases" && dashboard && <div className="space-y-4"><div className="grid grid-cols-2 gap-3 lg:grid-cols-3"><Stat label="Mercadoria no mês" value={formatBRL(dashboard.summary.merchandise)} accent="yellow" /><Stat label="Parcelas em aberto" value={formatBRL(purchaseOutstanding)} accent="crimson" sub="das compras deste mês" /><Stat label="Compras registradas" value={String(data.purchases.filter(purchase => purchase.purchaseDate.startsWith(month)).length)} accent="violet" /></div><BusinessPurchaseForm companyId={company.id} suppliers={data.suppliers} onSaved={refresh} /><BusinessPurchasesList purchases={data.purchases} suppliers={data.suppliers} installments={data.purchaseInstallments} month={month} onChanged={refresh} /></div>}

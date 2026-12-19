@@ -33,6 +33,7 @@ export interface BusinessProduct {
   name: string;
   price: number;
   purchasePrice: number | null;
+  stockQuantity: number | null;
   unit: string;
   active: boolean;
 }
@@ -57,6 +58,7 @@ export interface BusinessSaleItem {
   productName: string;
   quantity: number;
   unitPrice: number;
+  purchaseUnitPrice: number | null;
 }
 
 export interface BusinessSaleInstallment {
@@ -165,6 +167,18 @@ export interface BusinessSaleLine {
 export function businessSaleTotal(items: BusinessSaleLine[]): number {
   const cents = items.reduce((sum, item) => sum + Math.round(item.quantity * item.unitPrice * 100), 0);
   return cents / 100;
+}
+
+export function searchStockProducts(products: BusinessProduct[], query: string): BusinessProduct[] {
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
+  const prefix = normalize(query);
+  return products.filter(product => product.active && (product.stockQuantity ?? 0) > 0 && normalize(product.name).startsWith(prefix))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+}
+
+export function businessGrossMargin(revenue: number, cost: number): { gain: number; percent: number | null } {
+  const gain = Math.round((revenue - cost) * 100) / 100;
+  return { gain, percent: revenue > 0 ? gain / revenue * 100 : null };
 }
 
 export interface BusinessMonthSummary {

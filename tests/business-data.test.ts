@@ -33,9 +33,11 @@ describe("backup empresarial", () => {
   });
 
   it("preserva todos os registros mesmo quando a resposta tem um limite menor", async () => {
-    mocked.tables["business_products"] = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    mocked.tables["business_products"] = [{ id: "a", stock_quantity: 4, purchase_price: 400 }, { id: "b" }, { id: "c" }];
+    mocked.tables["business_sale_items"] = [{ id: "item", purchase_unit_price: 400 }];
     const payload = await exportBusinessBackup("owner");
-    expect(payload["products"]).toEqual([{ id: "a" }, { id: "b" }, { id: "c" }]);
+    expect(payload["products"]).toEqual([{ id: "a", stock_quantity: 4, purchase_price: 400 }, { id: "b" }, { id: "c" }]);
+    expect(payload["saleItems"]).toEqual([{ id: "item", purchase_unit_price: 400 }]);
     expect(mocked.offsets.filter(item => item.table === "business_products").map(item => item.from)).toEqual([0, 2, 3]);
   });
 

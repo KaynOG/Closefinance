@@ -35,3 +35,5 @@
 - Delete individual receivable installments through snapshot-derived changes in the existing atomic recovery RPC, adjusting parent totals, numbering and linked income/bank credits together so partial failures cannot leave inconsistent records.
 - Categorize all receivable income as Renda extra through the transaction trigger and shared client lookup, including partial confirmations and backup restoration, so the parent's category never misclassifies income.
 - Keep Empreendedor records company-scoped and separate from personal finance; create sales and merchandise purchases atomically, and let only admins issue one-company access keys.
+
+- Snapshot product purchase costs on business sale items and adjust stock atomically with item writes; reconcile only newly recovered items on merge restores, because historical margins and stock must not drift.

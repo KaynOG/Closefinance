@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { AppDatePicker } from "@/components/AppDatePicker";
 import { AppSelect } from "@/components/AppSelect";
+import { StockProductSearch } from "@/components/business/StockProductSearch";
 import { GlassCard, SectionTitle } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { createBusinessSale } from "@/lib/business-data";
@@ -26,7 +27,7 @@ export function BusinessSaleForm({ companyId, clients, products, onSaved }: {
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<Line[]>([]);
   const [busy, setBusy] = useState(false);
-  const activeProducts = products.filter(product => product.active);
+  const activeProducts = products.filter(product => product.active && (product.stockQuantity ?? 0) > 0);
   const numericItems = useMemo(() => items.map(item => ({
     productId: item.productId,
     quantity: Number(item.quantity.replace(",", ".")) || 0,
@@ -37,9 +38,8 @@ export function BusinessSaleForm({ companyId, clients, products, onSaved }: {
   const installments = useMemo(() => total > 0 ? buildBusinessInstallments(total, count, firstDueDate) : [], [total, count, firstDueDate]);
 
   function addItem() {
-    const product = activeProducts[0];
-    if (!product) return notify("Cadastre um produto ativo antes de criar a venda.");
-    setItems(current => [...current, { key: crypto.randomUUID(), productId: product.id, quantity: "1", unitPrice: product.price.toFixed(2).replace(".", ",") }]);
+    if (!activeProducts.length) return notify("Informe o estoque de um produto ativo antes de criar a venda.");
+    setItems(current => [...current, { key: crypto.randomUUID(), productId: "", quantity: "1", unitPrice: "" }]);
   }
   function updateItem(key: string, patch: Partial<Line>) {
     setItems(current => current.map(item => item.key === key ? { ...item, ...patch } : item));
@@ -52,7 +52,11 @@ export function BusinessSaleForm({ companyId, clients, products, onSaved }: {
     event.preventDefault();
     if (!clientId) return notify("Selecione o cliente da venda.");
     if (!items.length) return notify("Adicione pelo menos um produto.");
-    if (numericItems.some(item => !item.productId || item.quantity <= 0 || item.unitPrice < 0)) return notify("Revise produto, quantidade e preço de cada item.");
+    if (numericItems.some(item => !item.productId || !Number.isFinite(item.quantity) || !Number.isFinite(item.unitPrice) || item.quantity <= 0 || item.unitPrice < 0)) return notify("Revise produto, quantidade e preço de cada item.");
+    for (const product of activeProducts) {
+      const requested = numericItems.filter(item => item.productId === product.id).reduce((sum, item) => sum + item.quantity, 0);
+      if (requested > (product.stockQuantity ?? 0)) return notify(`Estoque insuficiente para ${product.name}: disponível ${product.stockQuantity} ${product.unit}.`);
+    }
     if (total <= 0) return notify("A venda precisa ter valor maior que zero.");
     setBusy(true);
     try {
@@ -61,7 +65,7 @@ export function BusinessSaleForm({ companyId, clients, products, onSaved }: {
       setItems([]); setNotes(""); setInstallmentsTotal("1");
       await onSaved();
     } catch (error) {
-      notify(error instanceof Error ? error.message : "Não foi possível registrar a venda.");
+      notify(error && typeof error === "object" && "message" in error ? String(error.message) : "Não foi possível registrar a venda.");
     } finally { setBusy(false); }
   }
 
@@ -70,7 +74,7 @@ export function BusinessSaleForm({ companyId, clients, products, onSaved }: {
       <SectionTitle title="Gerar venda" subtitle="produtos tabelados com preço ajustável nesta venda" />
       {!clients.length || !activeProducts.length ? (
         <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-          Cadastre pelo menos um cliente e um produto ativo na seção <strong className="text-foreground">Cadastros</strong> antes de vender.
+          Cadastre pelo menos um cliente e um produto ativo na seção <strong className="text-foreground">Cadastros</strong> e informe a quantidade disponível em <strong className="text-foreground">Visão geral → Controle de estoque</strong> antes de vender.
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
@@ -89,7 +93,7 @@ export function BusinessSaleForm({ companyId, clients, products, onSaved }: {
               {items.map((item, index) => {
                 const line = numericItems[index];
                 return <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_76px_112px_auto] items-end gap-2 rounded-xl border border-border p-2.5 max-sm:grid-cols-[minmax(0,1fr)_70px]">
-                  <label className="min-w-0 max-sm:col-span-2"><span className="field-label">Produto {index + 1}</span><AppSelect aria-label={`Produto ${index + 1}`} value={item.productId} onChange={event => chooseProduct(item.key, event.target.value)} className={inputCls}>{activeProducts.map(product => <option key={product.id} value={product.id}>{product.name} · {formatBRL(product.price)}/{product.unit}</option>)}</AppSelect></label>
+                  <div className="min-w-0 max-sm:col-span-2"><span className="field-label">Produto {index + 1}</span><StockProductSearch products={products} selectedId={item.productId} label={`Produto ${index + 1}`} onSelect={id => chooseProduct(item.key, id)} /></div>
                   <label><span className="field-label">Qtd.</span><input aria-label={`Quantidade do item ${index + 1}`} inputMode="decimal" value={item.quantity} onChange={event => updateItem(item.key, { quantity: event.target.value })} className={inputCls} /></label>
                   <label><span className="field-label">Preço unitário</span><input aria-label={`Preço unitário do item ${index + 1}`} inputMode="decimal" value={item.unitPrice} onChange={event => updateItem(item.key, { unitPrice: event.target.value })} className={inputCls} /></label>
                   <div className="flex items-center gap-1 max-sm:col-span-2 max-sm:justify-end"><span className="mr-2 text-xs font-mono text-muted-foreground">{formatBRL((line?.quantity ?? 0) * (line?.unitPrice ?? 0))}</span><Button type="button" variant="ghost" size="icon" aria-label={`Remover item ${index + 1}`} onClick={() => setItems(current => current.filter(lineItem => lineItem.key !== item.key))}><Trash2 className="text-destructive" /></Button></div>

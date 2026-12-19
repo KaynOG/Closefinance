@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
   BUSINESS_PAYMENT_LABELS,
+  businessGrossMargin,
   EMPTY_BUSINESS_DATA,
   type BusinessCompany,
   type BusinessData,
@@ -63,9 +64,9 @@ export async function loadBusinessData(companyId: string): Promise<BusinessData>
   return {
     clients: (clients ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), name: String(row.name), cpf: row.cpf ? String(row.cpf) : null, contact: row.contact ? String(row.contact) : null })),
     suppliers: (suppliers ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), name: String(row.name), contact: String(row.contact), productName: String(row.product_name), notes: row.notes ? String(row.notes) : null })),
-    products: (products ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), name: String(row.name), price: Number(row.price), purchasePrice: row.purchase_price === null || row.purchase_price === undefined ? null : Number(row.purchase_price), unit: String(row.unit), active: Boolean(row.active) })),
+    products: (products ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), name: String(row.name), price: Number(row.price), purchasePrice: row.purchase_price === null || row.purchase_price === undefined ? null : Number(row.purchase_price), stockQuantity: row.stock_quantity === null || row.stock_quantity === undefined ? null : Number(row.stock_quantity), unit: String(row.unit), active: Boolean(row.active) })),
     sales: (sales ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), clientId: String(row.client_id), saleDate: String(row.sale_date), paymentMethod: String(row.payment_method) as BusinessPaymentMethod, totalAmount: Number(row.total_amount), installmentsTotal: Number(row.installments_total), notes: row.notes ? String(row.notes) : null, createdAt: String(row.created_at) })),
-    saleItems: (saleItems ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), saleId: String(row.sale_id), productId: String(row.product_id), productName: String(row.product_name), quantity: Number(row.quantity), unitPrice: Number(row.unit_price) })),
+    saleItems: (saleItems ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), saleId: String(row.sale_id), productId: String(row.product_id), productName: String(row.product_name), quantity: Number(row.quantity), unitPrice: Number(row.unit_price), purchaseUnitPrice: row.purchase_unit_price === null || row.purchase_unit_price === undefined ? null : Number(row.purchase_unit_price) })),
     saleInstallments: (saleInstallments ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), saleId: String(row.sale_id), number: Number(row.number), amount: Number(row.amount), dueDate: String(row.due_date), received: Boolean(row.received), receivedDate: row.received_date ? String(row.received_date) : null })),
     expenses: (expenses ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), name: String(row.name), amount: Number(row.amount), expenseDate: String(row.expense_date), kind: String(row.kind) as BusinessExpenseKind, supplierId: row.supplier_id ? String(row.supplier_id) : null, notes: row.notes ? String(row.notes) : null })),
     purchases: (purchases ?? []).map(row => ({ id: String(row.id), companyId: String(row.company_id), supplierId: String(row.supplier_id), totalAmount: Number(row.total_amount), purchaseDate: String(row.purchase_date), installmentsTotal: Number(row.installments_total), notes: row.notes ? String(row.notes) : null })),
@@ -78,13 +79,18 @@ export interface BusinessDashboardData {
   series: Array<{ month: string; vendas: number; custos: number; investimentos: number }>;
   payments: Array<{ method: BusinessPaymentMethod; name: string; value: number }>;
   overdue: OverdueClient[];
+  margins: Array<{ productId: string; name: string; quantity: number; revenue: number; knownRevenue: number; cost: number; missingCost: number; gain: number; percent: number | null }>;
 }
 
 export async function loadBusinessDashboard(companyId: string, month: string): Promise<BusinessDashboardData> {
   const today = new Date();
   const todayValue = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const { data, error } = await supabase.rpc("business_dashboard", { p_company_id: companyId, p_month: month, p_today: todayValue });
+  const [{ data, error }, marginResult] = await Promise.all([
+    supabase.rpc("business_dashboard", { p_company_id: companyId, p_month: month, p_today: todayValue }),
+    supabase.rpc("business_product_margins", { p_company_id: companyId, p_month: month }),
+  ]);
   if (error) throw error;
+  if (marginResult.error) throw marginResult.error;
   const raw = data as unknown as {
     summary: BusinessMonthSummary;
     series: Array<{ month: string; vendas: number | string; custos: number | string; investimentos: number | string }>;
@@ -96,6 +102,11 @@ export async function loadBusinessDashboard(companyId: string, month: string): P
     series: (raw.series ?? []).map(point => ({ month: point.month, vendas: Number(point.vendas), custos: Number(point.custos), investimentos: Number(point.investimentos) })),
     payments: (raw.payments ?? []).map(item => ({ method: item.method, name: BUSINESS_PAYMENT_LABELS[item.method], value: Number(item.value) })),
     overdue: (raw.overdue ?? []).map(item => ({ ...item, amount: Number(item.amount), installments: Number(item.installments) })),
+    margins: ((marginResult.data ?? []) as unknown as Row[]).map(row => {
+      const knownRevenue = Number(row.knownRevenue);
+      const cost = Number(row.cost);
+      return { productId: String(row.productId), name: String(row.name), quantity: Number(row.quantity), revenue: Number(row.revenue), knownRevenue, cost, missingCost: Number(row.missingCost), ...businessGrossMargin(knownRevenue, cost) };
+    }),
   };
 }
 

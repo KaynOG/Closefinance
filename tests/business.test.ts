@@ -4,6 +4,8 @@ import {
   buildBusinessInstallments,
   buildOverdueClients,
   businessSaleTotal,
+  businessGrossMargin,
+  searchStockProducts,
   EMPTY_BUSINESS_DATA,
   isOptionalCpfValid,
   isValidCpf,
@@ -11,6 +13,26 @@ import {
 } from "../src/lib/business";
 
 describe("gestão empresarial", () => {
+  it("calcula ganho bruto pelo valor negociado menos compra e margem sobre a venda", () => {
+    expect(businessGrossMargin(800, 400)).toEqual({ gain: 400, percent: 50 });
+    expect(businessGrossMargin(100, 120)).toEqual({ gain: -20, percent: -20 });
+    expect(businessGrossMargin(0, 10)).toEqual({ gain: -10, percent: null });
+    expect(businessGrossMargin(19.9, 10.11).gain).toBe(9.79);
+  });
+
+  it("sugere desde a primeira letra apenas produtos ativos com saldo, ignorando acentos", () => {
+    const product = { companyId: "c", price: 800, purchasePrice: 400, unit: "un", active: true, stockQuantity: 2 };
+    const products = [
+      { ...product, id: "a", name: "Água" },
+      { ...product, id: "b", name: "Cama" },
+      { ...product, id: "z", name: "Armário", stockQuantity: 0 },
+      { ...product, id: "n", name: "Abajur", stockQuantity: null },
+      { ...product, id: "i", name: "Almofada", active: false },
+    ];
+    expect(searchStockProducts(products, "a").map(item => item.id)).toEqual(["a"]);
+    expect(searchStockProducts(products, " C ").map(item => item.id)).toEqual(["b"]);
+    expect(searchStockProducts(products, "z")).toEqual([]);
+  });
   it("divide parcelas em centavos sem alterar o total e ajusta fins de mês", () => {
     const installments = buildBusinessInstallments(100, 3, "2027-01-31");
     expect(installments.map(item => item.amount)).toEqual([33.34, 33.33, 33.33]);

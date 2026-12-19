@@ -348,6 +348,7 @@ export type Database = {
           name: string
           price: number
           purchase_price: number | null
+          stock_quantity: number | null
           unit: string
         }
         ComputedFields: never
@@ -359,6 +360,7 @@ export type Database = {
           name: string
           price: number
           purchase_price?: number | null
+          stock_quantity?: number | null
           unit?: string
         }
         Update: {
@@ -369,6 +371,7 @@ export type Database = {
           name?: string
           price?: number
           purchase_price?: number | null
+          stock_quantity?: number | null
           unit?: string
         }
         Relationships: [
@@ -541,6 +544,7 @@ export type Database = {
           id: string
           product_id: string
           product_name: string
+          purchase_unit_price: number | null
           quantity: number
           sale_id: string
           unit_price: number
@@ -552,6 +556,7 @@ export type Database = {
           id?: string
           product_id: string
           product_name: string
+          purchase_unit_price?: number | null
           quantity: number
           sale_id: string
           unit_price: number
@@ -562,6 +567,7 @@ export type Database = {
           id?: string
           product_id?: string
           product_name?: string
+          purchase_unit_price?: number | null
           quantity?: number
           sale_id?: string
           unit_price?: number
@@ -1453,6 +1459,10 @@ export type Database = {
     Functions: {
       business_dashboard: {
         Args: { p_company_id: string; p_month: string; p_today?: string }
+        Returns: Json
+      }
+      business_product_margins: {
+        Args: { p_company_id: string; p_month: string }
         Returns: Json
       }
       confirm_partial_installment: {
