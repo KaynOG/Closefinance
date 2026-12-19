@@ -347,6 +347,7 @@ export type Database = {
           id: string
           name: string
           price: number
+          purchase_price: number | null
           unit: string
         }
         ComputedFields: never
@@ -357,6 +358,7 @@ export type Database = {
           id?: string
           name: string
           price: number
+          purchase_price?: number | null
           unit?: string
         }
         Update: {
@@ -366,6 +368,7 @@ export type Database = {
           id?: string
           name?: string
           price?: number
+          purchase_price?: number | null
           unit?: string
         }
         Relationships: [

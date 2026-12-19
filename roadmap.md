@@ -68,3 +68,7 @@
 - [x] Adicionar painel mensal, gráficos, recebimentos e bloco de clientes atrasados.
 - [x] Integrar navegação destacada, ocultação da aba, backup e restauração.
 - [x] Testar cálculos, permissões e os fluxos completos na interface.
+
+- [x] Adicionar preço de compra opcional ao cadastro, edição, exibição e backup dos produtos.
+- [x] Tornar o CPF opcional no cadastro e na edição de clientes, validando-o quando preenchido.
+- [x] Testar as regras e verificar os dois fluxos na área Empreendedor.

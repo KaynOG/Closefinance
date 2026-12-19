@@ -154,7 +154,7 @@ function EntrepreneurPage() {
   return <AppShell>
     <TutorialBox storageKey="empreendedor" title="Como organizar sua empresa" steps={[
       "Ative uma empresa com a chave fornecida pelo ADM. O administrador pode criar a própria empresa diretamente.",
-      "Em Cadastros, registre clientes com CPF, fornecedores e produtos com preço tabelado.",
+      "Em Cadastros, registre clientes com CPF opcional, fornecedores e produtos com preços de compra e venda.",
       "Gere vendas com vários itens, ajuste o preço negociado e acompanhe cada recebimento no roadmap.",
       "Registre saídas como custo ou investimento e compras de mercadoria com suas parcelas.",
       "Use o seletor de mês no topo para comparar o painel. Nada aqui altera suas finanças pessoais ou seus bancos.",

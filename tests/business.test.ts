@@ -5,6 +5,7 @@ import {
   buildOverdueClients,
   businessSaleTotal,
   EMPTY_BUSINESS_DATA,
+  isOptionalCpfValid,
   isValidCpf,
   summarizeBusinessMonth,
 } from "../src/lib/business";
@@ -59,9 +60,10 @@ describe("gestão empresarial", () => {
     expect(overdue[0]).toMatchObject({ clientName: "Ana", amount: 100, installments: 2, oldestDueDate: "2026-12-01" });
   });
 
-  it("valida CPF e recusa sequências repetidas", () => {
-    expect(isValidCpf("529.982.247-25")).toBe(true);
+  it("aceita CPF em branco e valida o documento quando preenchido", () => {
+    expect(isOptionalCpfValid("")).toBe(true);
+    expect(isOptionalCpfValid("529.982.247-25")).toBe(true);
     expect(isValidCpf("111.111.111-11")).toBe(false);
-    expect(isValidCpf("123")).toBe(false);
+    expect(isOptionalCpfValid("123")).toBe(false);
   });
 });
