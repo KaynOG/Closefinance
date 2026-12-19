@@ -63,8 +63,8 @@
 - [x] Adicionar conclusão manual somente quando todas as parcelas estiverem marcadas em Dívidas e Devedores.
 - [x] Testar as regras e verificar cadastro, navegação e quitação na interface.
 
-- [ ] Criar empresas protegidas por chaves exclusivas do ADM, logo opcional e acesso automático do ADM.
-- [ ] Implementar clientes, fornecedores, produtos, saídas, vendas com itens e compras parceladas.
-- [ ] Adicionar painel mensal, gráficos, recebimentos e bloco de clientes atrasados.
-- [ ] Integrar navegação destacada, ocultação da aba, backup e restauração.
-- [ ] Testar cálculos, permissões e os fluxos completos na interface.
+- [x] Criar empresas protegidas por chaves exclusivas do ADM, logo opcional e acesso automático do ADM.
+- [x] Implementar clientes, fornecedores, produtos, saídas, vendas com itens e compras parceladas.
+- [x] Adicionar painel mensal, gráficos, recebimentos e bloco de clientes atrasados.
+- [x] Integrar navegação destacada, ocultação da aba, backup e restauração.
+- [x] Testar cálculos, permissões e os fluxos completos na interface.
