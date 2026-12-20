@@ -296,6 +296,7 @@ export function redistributePendingSale(total: number, installments: BusinessSal
   const remaining = Math.round(total * 100) - installments.filter(item => item.received).reduce((sum, item) => sum + Math.round(item.amount * 100), 0);
   const pending = installments.filter(item => !item.received).length;
   if (remaining < 0 || (!pending && remaining !== 0)) throw new Error("O total não pode alterar valores já recebidos.");
+  if (pending && remaining < pending) throw new Error("Cada parcela pendente precisa ter pelo menos R$ 0,01. Aumente o total para redistribuir.");
   let index = 0;
   return installments.map(item => item.received ? item.amount : (Math.floor(remaining / pending) + (index++ < remaining % pending ? 1 : 0)) / 100);
 }

@@ -38,7 +38,7 @@ export function BusinessSaleEditor({ sale, clients, items, installments, onClose
     event.preventDefault();
     if (busy) return;
     if (!clientId || !date || numeric.some(item => !Number.isFinite(item.quantity) || !Number.isFinite(item.unitPrice) || item.quantity <= 0 || item.unitPrice < 0)) return notify("Revise cliente, data, quantidades e preços.");
-    if (!Number.isFinite(total) || total <= 0 || schedule.some(item => !item.dueDate || !Number.isFinite(parseBRL(item.amountText)) || parseBRL(item.amountText) < 0)) return notify("Revise os valores e vencimentos das parcelas.");
+    if (!Number.isFinite(total) || total <= 0 || schedule.some(item => !item.dueDate || !Number.isFinite(parseBRL(item.amountText)) || parseBRL(item.amountText) <= 0)) return notify("Revise os vencimentos. Cada parcela precisa ter valor maior que zero.");
     if (Math.round(total * 100) !== Math.round(installmentTotal * 100)) return notify("A soma das parcelas deve ser igual ao total da venda. Redistribua o saldo ou ajuste as parcelas pendentes.");
     setBusy(true);
     try {

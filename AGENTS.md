@@ -37,3 +37,5 @@
 - Keep Empreendedor records company-scoped and separate from personal finance; create sales and merchandise purchases atomically, and let only admins issue one-company access keys.
 
 - Snapshot product purchase costs on business sale items and adjust stock atomically with item writes; reconcile only newly recovered items on merge restores, because historical margins and stock must not drift.
+
+- Edit business sales through the owner-scoped atomic RPC with expected-state checks, preserving received installments and historical costs while adjusting stock; monthly dashboard revenue uses installment due dates, with full product sales shown separately to avoid inflating monthly results.

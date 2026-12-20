@@ -211,6 +211,13 @@
       "when": 1797711439019,
       "tag": "0029_business_monthly_installments_and_sale_edit",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797725209564,
+      "tag": "0030_allow_historical_sale_corrections",
+      "breakpoints": true
     }
   ]
 }

@@ -103,6 +103,9 @@ describe("gestão empresarial", () => {
     expect(redistributePendingSale(350.01, installments)).toEqual([100, 125.01, 125]);
     expect(() => redistributePendingSale(50, installments)).toThrow("valores já recebidos");
     expect(() => redistributePendingSale(400, installments.map(item => ({ ...item, received: true })))).toThrow();
+    expect(() => redistributePendingSale(100, installments)).toThrow("pelo menos R$ 0,01");
+    expect(() => redistributePendingSale(100.01, installments)).toThrow("pelo menos R$ 0,01");
+    expect(redistributePendingSale(100.02, installments)).toEqual([100, 0.01, 0.01]);
   });
 
   it("aceita CPF em branco e valida o documento quando preenchido", () => {
