@@ -1,5 +1,5 @@
-# Unificação de Finanças
+# Unificação de Dívidas e Devedores
 
-- [x] Reunir Ganhos, Gastos e Calendário na rota Finanças com partições internas.
-- [x] Substituir as três entradas do menu por Finanças e preservar os endereços antigos.
-- [x] Atualizar links, primeiro acesso e níveis de experiência sem alterar os dados financeiros.
+- [ ] Reunir Dívidas e Devedores em uma única aba com partições internas.
+- [ ] Substituir as duas entradas do menu e preservar o endereço antigo de Devedores.
+- [ ] Unificar a preferência de ocultação sem alterar os dados financeiros.

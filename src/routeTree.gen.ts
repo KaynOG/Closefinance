@@ -19,8 +19,6 @@ import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as CartoesRouteImport } from './routes/cartoes'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
-import { Route as DevedoresRouteImport } from './routes/devedores'
-import { Route as DividasRouteImport } from './routes/dividas'
 import { Route as EducacaoRouteImport } from './routes/educacao'
 import { Route as EmpreendedorRouteImport } from './routes/empreendedor'
 import { Route as FinancasRouteImport } from './routes/financas'
@@ -81,16 +79,6 @@ const CategoriasRoute = CategoriasRouteImport.update({
 const DesignSystemRoute = DesignSystemRouteImport.update({
   id: '/design-system',
   path: '/design-system',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DevedoresRoute = DevedoresRouteImport.update({
-  id: '/devedores',
-  path: '/devedores',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DividasRoute = DividasRouteImport.update({
-  id: '/dividas',
-  path: '/dividas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EducacaoRoute = EducacaoRouteImport.update({
@@ -160,8 +148,6 @@ export interface FileRoutesByFullPath {
   '/cartoes': typeof CartoesRoute
   '/categorias': typeof CategoriasRoute
   '/design-system': typeof DesignSystemRoute
-  '/devedores': typeof DevedoresRoute
-  '/dividas': typeof DividasRoute
   '/educacao': typeof EducacaoRoute
   '/empreendedor': typeof EmpreendedorRoute
   '/financas': typeof FinancasRoute
@@ -185,8 +171,6 @@ export interface FileRoutesByTo {
   '/cartoes': typeof CartoesRoute
   '/categorias': typeof CategoriasRoute
   '/design-system': typeof DesignSystemRoute
-  '/devedores': typeof DevedoresRoute
-  '/dividas': typeof DividasRoute
   '/educacao': typeof EducacaoRoute
   '/empreendedor': typeof EmpreendedorRoute
   '/financas': typeof FinancasRoute
@@ -211,8 +195,6 @@ export interface FileRoutesById {
   '/cartoes': typeof CartoesRoute
   '/categorias': typeof CategoriasRoute
   '/design-system': typeof DesignSystemRoute
-  '/devedores': typeof DevedoresRoute
-  '/dividas': typeof DividasRoute
   '/educacao': typeof EducacaoRoute
   '/empreendedor': typeof EmpreendedorRoute
   '/financas': typeof FinancasRoute
@@ -238,8 +220,6 @@ export interface FileRouteTypes {
     | '/cartoes'
     | '/categorias'
     | '/design-system'
-    | '/devedores'
-    | '/dividas'
     | '/educacao'
     | '/empreendedor'
     | '/financas'
@@ -263,8 +243,6 @@ export interface FileRouteTypes {
     | '/cartoes'
     | '/categorias'
     | '/design-system'
-    | '/devedores'
-    | '/dividas'
     | '/educacao'
     | '/empreendedor'
     | '/financas'
@@ -288,8 +266,6 @@ export interface FileRouteTypes {
     | '/cartoes'
     | '/categorias'
     | '/design-system'
-    | '/devedores'
-    | '/dividas'
     | '/educacao'
     | '/empreendedor'
     | '/financas'
@@ -314,8 +290,6 @@ export interface RootRouteChildren {
   CartoesRoute: typeof CartoesRoute
   CategoriasRoute: typeof CategoriasRoute
   DesignSystemRoute: typeof DesignSystemRoute
-  DevedoresRoute: typeof DevedoresRoute
-  DividasRoute: typeof DividasRoute
   EducacaoRoute: typeof EducacaoRoute
   EmpreendedorRoute: typeof EmpreendedorRoute
   FinancasRoute: typeof FinancasRoute
@@ -399,20 +373,6 @@ declare module '@tanstack/react-router' {
       path: '/design-system'
       fullPath: '/design-system'
       preLoaderRoute: typeof DesignSystemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/devedores': {
-      id: '/devedores'
-      path: '/devedores'
-      fullPath: '/devedores'
-      preLoaderRoute: typeof DevedoresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dividas': {
-      id: '/dividas'
-      path: '/dividas'
-      fullPath: '/dividas'
-      preLoaderRoute: typeof DividasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/educacao': {
@@ -506,8 +466,6 @@ const rootRouteChildren: RootRouteChildren = {
   CartoesRoute: CartoesRoute,
   CategoriasRoute: CategoriasRoute,
   DesignSystemRoute: DesignSystemRoute,
-  DevedoresRoute: DevedoresRoute,
-  DividasRoute: DividasRoute,
   EducacaoRoute: EducacaoRoute,
   EmpreendedorRoute: EmpreendedorRoute,
   FinancasRoute: FinancasRoute,
