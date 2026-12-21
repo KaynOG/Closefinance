@@ -2,9 +2,7 @@ import { Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-route
 import { useEffect, useState, lazy, Suspense } from "react";
 import {
   LayoutDashboard,
-  Calendar,
-  TrendingUp,
-  TrendingDown,
+  Wallet,
   CreditCard,
   Tags,
   BookOpen,
@@ -42,10 +40,8 @@ const LicenseNotice = lazy(() => import("./LicenseNotice").then((m) => ({ defaul
 
 const NAV_ALL = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/ganhos", label: "Ganhos", icon: TrendingUp },
-  { to: "/gastos", label: "Gastos", icon: TrendingDown },
+  { to: "/financas", label: "Finanças", icon: Wallet },
   { to: "/transacoes", label: "Transações (BETA)", icon: Activity },
-  { to: "/calendario", label: "Calendário", icon: Calendar },
   { to: "/cartoes", label: "Cartões", icon: CreditCard },
   { to: "/bancos", label: "Bancos", icon: Landmark },
   { to: "/dividas", label: "Dívidas", icon: Receipt },

@@ -1,6 +1,5 @@
-# Ajustes do Empreendedor
+# Unificação de Finanças
 
-- [x] Mover Controle de estoque para Mercadorias e incluir estoque inicial no cadastro de produtos.
-- [x] Permitir editar vendas, sincronizando itens, parcelas pendentes e estoque sem alterar recebimentos confirmados.
-- [x] Calcular o painel pelas parcelas do mês e adicionar gráfico do valor total vendido por produto.
-- [x] Verificar cálculos, edição, persistência e as telas.
+- [x] Reunir Ganhos, Gastos e Calendário na rota Finanças com partições internas.
+- [x] Substituir as três entradas do menu por Finanças e preservar os endereços antigos.
+- [x] Atualizar links, primeiro acesso e níveis de experiência sem alterar os dados financeiros.

@@ -25,6 +25,7 @@ export const EXPERIENCE_LEVELS: ReadonlyArray<{
 export const EXPERIENCE_ROUTES: Record<Exclude<ExperienceLevel, "advanced">, readonly string[]> = {
   beginner: [
     "/",
+    "/financas",
     "/ganhos",
     "/gastos",
     "/cartoes",
@@ -34,6 +35,7 @@ export const EXPERIENCE_ROUTES: Record<Exclude<ExperienceLevel, "advanced">, rea
   ],
   intermediate: [
     "/",
+    "/financas",
     "/ganhos",
     "/gastos",
     "/calendario",

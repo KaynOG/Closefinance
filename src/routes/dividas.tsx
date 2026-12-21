@@ -161,8 +161,8 @@ function DividasPage() {
         <GlassCard>
           <p className="text-sm text-muted-foreground">
             Você ainda não cadastrou dívidas. Crie uma para gerar automaticamente as parcelas como gastos —
-            elas aparecem também em <Link to="/gastos" className="text-primary underline">Gastos</Link> e no{" "}
-            <Link to="/calendario" className="text-primary underline">Calendário</Link>.
+            elas aparecem também em <Link to="/financas" search={{ tab: "gastos" }} className="text-primary underline">Gastos</Link> e no{" "}
+            <Link to="/financas" search={{ tab: "calendario" }} className="text-primary underline">Calendário</Link>.
           </p>
         </GlassCard>
       ) : (

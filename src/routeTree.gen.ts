@@ -23,6 +23,7 @@ import { Route as DevedoresRouteImport } from './routes/devedores'
 import { Route as DividasRouteImport } from './routes/dividas'
 import { Route as EducacaoRouteImport } from './routes/educacao'
 import { Route as EmpreendedorRouteImport } from './routes/empreendedor'
+import { Route as FinancasRouteImport } from './routes/financas'
 import { Route as GanhosRouteImport } from './routes/ganhos'
 import { Route as GastosRouteImport } from './routes/gastos'
 import { Route as MissoesRouteImport } from './routes/missoes'
@@ -102,6 +103,11 @@ const EmpreendedorRoute = EmpreendedorRouteImport.update({
   path: '/empreendedor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FinancasRoute = FinancasRouteImport.update({
+  id: '/financas',
+  path: '/financas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GanhosRoute = GanhosRouteImport.update({
   id: '/ganhos',
   path: '/ganhos',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/dividas': typeof DividasRoute
   '/educacao': typeof EducacaoRoute
   '/empreendedor': typeof EmpreendedorRoute
+  '/financas': typeof FinancasRoute
   '/ganhos': typeof GanhosRoute
   '/gastos': typeof GastosRoute
   '/missoes': typeof MissoesRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/dividas': typeof DividasRoute
   '/educacao': typeof EducacaoRoute
   '/empreendedor': typeof EmpreendedorRoute
+  '/financas': typeof FinancasRoute
   '/ganhos': typeof GanhosRoute
   '/gastos': typeof GastosRoute
   '/missoes': typeof MissoesRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/dividas': typeof DividasRoute
   '/educacao': typeof EducacaoRoute
   '/empreendedor': typeof EmpreendedorRoute
+  '/financas': typeof FinancasRoute
   '/ganhos': typeof GanhosRoute
   '/gastos': typeof GastosRoute
   '/missoes': typeof MissoesRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/dividas'
     | '/educacao'
     | '/empreendedor'
+    | '/financas'
     | '/ganhos'
     | '/gastos'
     | '/missoes'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/dividas'
     | '/educacao'
     | '/empreendedor'
+    | '/financas'
     | '/ganhos'
     | '/gastos'
     | '/missoes'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/dividas'
     | '/educacao'
     | '/empreendedor'
+    | '/financas'
     | '/ganhos'
     | '/gastos'
     | '/missoes'
@@ -306,6 +318,7 @@ export interface RootRouteChildren {
   DividasRoute: typeof DividasRoute
   EducacaoRoute: typeof EducacaoRoute
   EmpreendedorRoute: typeof EmpreendedorRoute
+  FinancasRoute: typeof FinancasRoute
   GanhosRoute: typeof GanhosRoute
   GastosRoute: typeof GastosRoute
   MissoesRoute: typeof MissoesRoute
@@ -416,6 +429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmpreendedorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/financas': {
+      id: '/financas'
+      path: '/financas'
+      fullPath: '/financas'
+      preLoaderRoute: typeof FinancasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ganhos': {
       id: '/ganhos'
       path: '/ganhos'
@@ -490,6 +510,7 @@ const rootRouteChildren: RootRouteChildren = {
   DividasRoute: DividasRoute,
   EducacaoRoute: EducacaoRoute,
   EmpreendedorRoute: EmpreendedorRoute,
+  FinancasRoute: FinancasRoute,
   GanhosRoute: GanhosRoute,
   GastosRoute: GastosRoute,
   MissoesRoute: MissoesRoute,

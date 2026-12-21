@@ -154,8 +154,8 @@ function DevedoresPage() {
         <GlassCard>
           <p className="text-sm text-muted-foreground">
             Você ainda não cadastrou valores a receber. Crie um para gerar automaticamente as parcelas como ganhos —
-            elas aparecem também em <Link to="/ganhos" className="text-primary underline">Ganhos</Link> e no{" "}
-            <Link to="/calendario" className="text-primary underline">Calendário</Link>.
+            elas aparecem também em <Link to="/financas" search={{ tab: "ganhos" }} className="text-primary underline">Ganhos</Link> e no{" "}
+            <Link to="/financas" search={{ tab: "calendario" }} className="text-primary underline">Calendário</Link>.
           </p>
         </GlassCard>
       ) : (

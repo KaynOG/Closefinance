@@ -39,3 +39,4 @@
 - Snapshot product purchase costs on business sale items and adjust stock atomically with item writes; reconcile only newly recovered items on merge restores, because historical margins and stock must not drift.
 
 - Edit business sales through the owner-scoped atomic RPC with expected-state checks, preserving received installments and historical costs while adjusting stock; monthly dashboard revenue uses installment due dates, with full product sales shown separately to avoid inflating monthly results.
+- Keep the unified personal Finance workspace in `src/components/finance` and `/financas`; legacy Ganhos/Gastos/Calendário URLs redirect to its URL-backed sections for compatible navigation.
