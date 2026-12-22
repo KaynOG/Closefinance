@@ -8,8 +8,7 @@ export const HIDEABLE_TABS: { to: HideableTab; label: string; note?: string }[] 
   { to: "/missoes", label: "Missões", note: "pausa as notificações de missões" },
   { to: "/projetos", label: "Projetos" },
   { to: "/assinaturas", label: "Assinaturas (BETA)" },
-  { to: "/devedores", label: "Devedores" },
-  { to: "/dividas", label: "Dívidas" },
+  { to: "/dividas", label: "Dívidas e devedores" },
   { to: "/transacoes", label: "Transações (BETA)" },
   { to: "/empreendedor", label: "Empreendedor", note: "gestão separada das finanças pessoais" },
 ];
@@ -50,6 +49,7 @@ export function setBabyMode(v: boolean) {
 }
 export function setTabHidden(to: string, hidden: boolean) {
   const set = new Set(prefs.hiddenTabs);
+  if (to === "/dividas") set.delete("/devedores");
   if (hidden) set.add(to); else set.delete(to);
   prefs = { ...prefs, hiddenTabs: [...set] }; emit(); void persist({ hidden_tabs: prefs.hiddenTabs });
 }

@@ -3,7 +3,7 @@ import { isRouteAllowedForExperience, routesForExperience } from "../src/lib/exp
 
 const ALL_ROUTES = [
   "/", "/financas", "/transacoes", "/cartoes", "/bancos",
-  "/dividas", "/devedores", "/assinaturas", "/projetos", "/categorias", "/missoes",
+  "/dividas", "/assinaturas", "/projetos", "/categorias", "/missoes",
   "/educacao", "/bebe", "/perfil",
 ];
 
@@ -14,10 +14,10 @@ describe("abas por nível de experiência", () => {
     ]);
   });
 
-  it("Intermediário mostra exatamente as nove abas escolhidas", () => {
+  it("Intermediário mostra exatamente as oito abas escolhidas", () => {
     expect(routesForExperience("intermediate", ALL_ROUTES)).toEqual([
       "/", "/financas", "/cartoes", "/bancos", "/dividas",
-      "/devedores", "/categorias", "/missoes", "/perfil",
+      "/categorias", "/missoes", "/perfil",
     ]);
   });
 

@@ -4,10 +4,9 @@ import { AppDatePicker } from "@/components/AppDatePicker";
 import { IconPicker } from "@/components/IconPicker";
 import { InstallmentRecordEditor } from "@/components/InstallmentRecordEditor";
 import { appConfirm } from "@/lib/app-dialog";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { TutorialBox } from "@/components/TutorialBox";
 import { TUTORIALS } from "@/lib/tutorial-content";
-import { AppShell } from "@/components/AppShell";
 import { GlassCard, SectionTitle, Stat } from "@/components/ui-kit";
 import { useStore, formatBRL, parseBRL, type Receivable, type ReceivableInstallment } from "@/lib/store";
 import { useMemo, useState } from "react";
@@ -28,20 +27,6 @@ import { playCashRegister } from "@/lib/sound";
 import { EXTRA_ICONS } from "@/lib/extra-icons";
 import { receivableIncomeCategoryId } from "@/lib/receivable-income-category";
 import { allInstallmentsSettled } from "@/lib/record-settlement";
-
-export const Route = createFileRoute("/devedores")({
-  head: () => ({
-    meta: [
-      { title: "Devedores — CloseFinance" },
-      { name: "description", content: "Cadastre valores a receber, acompanhe o roadmap das parcelas e credite automaticamente no banco escolhido." },
-      { property: "og:title", content: "Devedores — CloseFinance" },
-      { property: "og:description", content: "Roadmap de parcelas a receber com crédito automático e integração com ganhos e calendário." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: DevedoresPage,
-});
 
 export const RECEIVABLE_ICONS = {
   ...EXTRA_ICONS,
@@ -73,7 +58,7 @@ function addMonthsISO(iso: string, n: number) {
 }
 function fmtDate(iso: string) { return new Date(iso + "T00:00:00").toLocaleDateString("pt-BR"); }
 
-function DevedoresPage() {
+export function ReceivableSection() {
   const [{ receivables, banks, categories, currentUserId }, api] = useStore();
   const [showForm, setShowForm] = useState(false);
   const [order, setOrder] = useRecordOrder(currentUserId, "receivables");
@@ -105,7 +90,7 @@ function DevedoresPage() {
   }, [receivables]);
 
   return (
-    <AppShell>
+    <>
       <TutorialBox {...TUTORIALS.devedores} />
       <SectionTitle
         title="Devedores"
@@ -246,7 +231,7 @@ function DevedoresPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </AppShell>
+    </>
   );
 }
 

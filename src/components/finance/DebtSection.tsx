@@ -5,10 +5,9 @@ import { IconPicker } from "@/components/IconPicker";
 import { Button } from "@/components/ui/button";
 import { InstallmentRecordEditor } from "@/components/InstallmentRecordEditor";
 import { appConfirm } from "@/lib/app-dialog";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { TutorialBox } from "@/components/TutorialBox";
 import { TUTORIALS } from "@/lib/tutorial-content";
-import { AppShell } from "@/components/AppShell";
 import { GlassCard, SectionTitle, Stat } from "@/components/ui-kit";
 import { useStore, formatBRL, parseBRL, type Debt, type DebtInstallment } from "@/lib/store";
 import { useEffect, useMemo, useState } from "react";
@@ -26,20 +25,6 @@ import { orderRecords, moveRecord } from "@/lib/record-order";
 import { playExpense } from "@/lib/sound";
 import { EXTRA_ICONS } from "@/lib/extra-icons";
 import { allInstallmentsSettled } from "@/lib/record-settlement";
-
-export const Route = createFileRoute("/dividas")({
-  head: () => ({
-    meta: [
-      { title: "Dívidas — CloseFinance" },
-      { name: "description", content: "Cadastre suas dívidas, acompanhe o roadmap das parcelas e debite automaticamente do banco escolhido." },
-      { property: "og:title", content: "Dívidas — CloseFinance" },
-      { property: "og:description", content: "Roadmap de parcelas com débito automático e integração com gastos e calendário." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: DividasPage,
-});
 
 export const DEBT_ICONS = {
   ...EXTRA_ICONS,
@@ -71,7 +56,7 @@ function addMonthsISO(iso: string, n: number) {
 }
 function fmtDate(iso: string) { return new Date(iso + "T00:00:00").toLocaleDateString("pt-BR"); }
 
-function DividasPage() {
+export function DebtSection() {
   const [{ debts, banks, categories, currentUserId }, api] = useStore();
   const [showForm, setShowForm] = useState(false);
   const [paidOpen, setPaidOpen] = useState(false);
@@ -112,7 +97,7 @@ function DividasPage() {
   }, [debts]);
 
   return (
-    <AppShell>
+    <>
       <TutorialBox {...TUTORIALS.dividas} />
       <SectionTitle
         title="Dívidas"
@@ -261,7 +246,7 @@ function DividasPage() {
           )}
         </GlassCard>
       )}
-    </AppShell>
+    </>
   );
 }
 
